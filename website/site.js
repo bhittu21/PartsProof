@@ -1,20 +1,58 @@
 (() => {
-  const $ = (s, el = document) => el.querySelector(s);
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const REPO = 'bhittu21/PartsProof';
+  const FILE = { setup: 'PartsProof-Setup.exe', usb: 'PartsProof.exe' };
+  const isWindows = /Windows/.test(navigator.userAgent);
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-  // Phones and Macs can't run a Windows program, so offer to send the page instead.
-  const send = $('.phone button');
-  if (send && !/Windows/.test(navigator.userAgent)) {
-    document.documentElement.classList.add('is-phone');
-    send.onclick = async () => {
+  // Show the newest release. The links need no update: GitHub points releases/latest at it.
+  const labels = $$('[data-version]');
+  if (labels.length) fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((rel) => {
+      const version = rel.tag_name.replace(/^v/, '');
+      for (const el of labels) {
+        const file = rel.assets.find((a) => a.name === FILE[el.dataset.version]);
+        const size = !file ? '' : file.size > 1e6 ? `${(file.size / 1e6).toFixed(1)} MB` : `${Math.ceil(file.size / 1e3)} KB`;
+        el.textContent = `Version ${version}${size && `, ${size}`}`;
+      }
+    })
+    .catch(() => {});       // the page already says "Latest version"
+
+  // Phones and Macs can't run it, so offer to send the page to a PC instead.
+  if (!isWindows) for (const box of $$('.get')) {
+    const b = $('.send', box);
+    if (!b) continue;
+    b.hidden = false;
+    $('.dl-btn', box).hidden = true;
+    b.onclick = async () => {
       const url = $('link[rel=canonical]').href;
       try {
         if (navigator.share) await navigator.share({ title: 'PartsProof', url });
-        else { await navigator.clipboard.writeText(url); send.textContent = 'Link copied'; }
-      } catch (e) { if (e.name !== 'AbortError') send.textContent = url; }
+        else { await navigator.clipboard.writeText(url); $('span', b).textContent = 'Link copied'; }
+      } catch (e) { if (e.name !== 'AbortError') $('span', b).textContent = url; }
     };
   }
 
-  for (const box of document.querySelectorAll('.cmd')) {
+  // Download page: a download button leads here with #setup or #usb, and the file starts by itself.
+  const page = $('.dl'), want = location.hash.slice(1);
+  if (page && FILE[want]) {
+    history.replaceState(null, '', location.pathname);      // so a refresh doesn't download it again
+    if (want === 'usb') document.documentElement.classList.add('usb');
+    for (const el of $$('[data-file]')) el.textContent = FILE[want];
+    if (isWindows) {
+      page.classList.add('started');
+      $('h1').textContent = 'Your download is starting!';
+      $('.dl .lead').textContent = 'While it lands, here’s what to do next.';
+      $('.dl .btn-label').textContent = 'Download again';
+      const link = $('.dl .dl-btn');
+      link.href = `https://github.com/${REPO}/releases/latest/download/${FILE[want]}`;
+      $('[data-version]', link).dataset.version = want;
+      link.click();
+    }
+  }
+
+  for (const box of $$('.cmd')) {
     const b = $('button', box);
     b.onclick = async () => {
       try { await navigator.clipboard.writeText($('pre', box).innerText.trim()); b.textContent = 'Copied'; }
@@ -23,60 +61,41 @@
     };
   }
 
-  // The laptop looks at the pointer.
-  const pupils = $('.pupils');
-  if (pupils && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  // The parts watch the pointer.
+  const looks = $$('.look');
+  if (looks.length && !calm) {
+    let next;
     addEventListener('pointermove', (e) => {
-      const r = pupils.getBoundingClientRect();
-      const x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, d = Math.hypot(x, y) || 1;
-      const far = Math.min(6, d / 30);
-      pupils.setAttribute('transform', `translate(${x / d * far} ${y / d * far})`);
+      cancelAnimationFrame(next);
+      next = requestAnimationFrame(() => {
+        const at = looks.map((el) => el.parentNode.getBoundingClientRect());
+        looks.forEach((el, i) => {
+          const x = e.clientX - at[i].x - at[i].width / 2, y = e.clientY - at[i].y - at[i].height / 2, d = Math.hypot(x, y) || 1;
+          el.setAttribute('transform', `translate(${x / d * 4.5} ${y / d * 5.5})`);
+        });
+      });
     }, { passive: true });
   }
 
-  // Spot the swap: one serial number differs by a single, similar-looking character.
-  const board = $('.board');
-  if (!board) return;
-  const say = $('.say'), again = $('.again');
-  const PARTS = [['RAM', 'ram', '#FF9CC6'], ['Drive', 'drive', '#86C5FF'], ['Battery', 'battery', '#C8F05A'], ['Motherboard', 'board', '#6DEBAA'], ['Network card', 'wifi', '#62E3EA']];
-  const TWIN = { 0: 'D', D: '0', 8: 'B', B: '8', 5: 'S', S: '5', 1: '7', 7: '1', 2: 'Z', Z: '2', C: 'G', G: 'C' };
-  const CHARS = Object.keys(TWIN).join('') + '3469AEFHKX';
-  const rnd = (n) => Math.floor(Math.random() * n);
-
-  function deal() {
-    const swapped = rnd(PARTS.length), started = performance.now();
-    let over = false;
-    say.innerHTML = '<strong>One part was swapped.</strong> Compare the serial numbers, then tap the part that changed.';
-    again.hidden = true;
-    board.replaceChildren(...PARTS.map(([name, icon, color], i) => {
-      const before = Array.from({ length: 8 }, () => CHARS[rnd(CHARS.length)]);
-      const after = [...before];
-      if (i === swapped) {
-        const at = 1 + rnd(6);
-        before[at] = Object.keys(TWIN)[rnd(12)];
-        after[at] = TWIN[before[at]];
-      }
-      const li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button'; b.className = 'part';
-      b.innerHTML = `<span class="ic" style="background:${color}"><svg aria-hidden="true"><use href="#i-${icon}"/></svg></span><b class="nm">${name}</b> <span><small>Before</small><span class="sn">${before.join('')}</span></span> <span><small>After</small><span class="sn">${after.join('')}</span></span>`;
-      b.onclick = () => {
-        if (over) return;
-        if (i !== swapped) {
-          b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
-          say.innerHTML = `<strong>Not that one.</strong> Both ${name} numbers are the same. Look again.`;
-          return;
-        }
-        over = true;
-        b.classList.add('hit');
-        for (const x of board.querySelectorAll('button')) x.setAttribute('aria-disabled', 'true');
-        const s = Math.max(1, Math.round((performance.now() - started) / 1000));
-        say.innerHTML = `<strong>You found it in ${s} second${s === 1 ? '' : 's'}!</strong> Same model, different serial number. PartsProof makes this comparison for you.`;
-        again.hidden = false;
-      };
-      li.append(b);
-      return li;
-    }));
-  }
-  again.onclick = () => { deal(); $('button', board).focus(); };
-  deal();
+  // Tap the impostor.
+  const say = $('#say');
+  if (!say) return;
+  for (const li of $$('.hero .gang li')) $('button', li).onclick = () => {
+    if ($('.hero .caught')) return;
+    const fake = li.hasAttribute('data-fake');
+    li.classList.remove('no'); void li.offsetWidth;
+    li.classList.add(fake ? 'caught' : 'no');
+    say.textContent = fake
+      ? 'Caught! It looks the same, but its serial number is different. PartsProof checks that for you.'
+      : `Nope, the ${li.dataset.name} is yours. Try the one that looks a bit shifty.`;
+    if (!fake || calm) return;
+    const r = li.getBoundingClientRect();
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170;
+      s.className = 'bit';
+      s.style.cssText = `left:${r.x + r.width / 2}px;top:${r.y + r.height / 2}px;background:${['#3D3BF3', '#FF5C8A', '#7CF0B4', '#fff', '#F26A1B'][i % 5]}`;
+      document.body.append(s);
+      s.animate([{ transform: 'none' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 60}px) rotate(300deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d + 140}px) rotate(600deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => s.remove();
+    }
+  };
 })();

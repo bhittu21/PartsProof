@@ -7,13 +7,14 @@
 - Compares serial numbers of: RAM, drives, battery, motherboard, network card, and laptop screens that report one.
 - Compares the model only of: processor, graphics and laptop camera.
 - Limits: it must be run before the repair. It shows what changed, not who changed it or why.
-- Installing: the program is not code-signed yet, so Windows may warn about it or block it. Help: https://bhittu21.github.io/PartsProof/#windows-warning
+- Installing: the program is not code-signed yet, so Windows may warn about it or block it. Help: https://bhittu21.github.io/PartsProof/download/#blocked
 - Privacy: lists are saved as files on the user's computer. Nothing is sent over the internet.
 - Price and license: free, MIT License.
 
 ## Pages
 
-- [Home and download](https://bhittu21.github.io/PartsProof/): what it does, how to use it, questions and answers
+- [Home](https://bhittu21.github.io/PartsProof/): what it does, how to use it, questions and answers
+- [Download](https://bhittu21.github.io/PartsProof/download/): the newest version, how to open it, and what to do if Windows blocks it
 - [How to check if a repair shop changed your laptop parts](https://bhittu21.github.io/PartsProof/check-if-repair-shop-changed-parts/): what to record, compare and ask
 - [How to find the serial numbers of your PC parts in Windows](https://bhittu21.github.io/PartsProof/find-pc-part-serial-numbers/): PowerShell commands for each part
 - [Laptop repair checklist](https://bhittu21.github.io/PartsProof/laptop-repair-checklist/): before, during and after service
