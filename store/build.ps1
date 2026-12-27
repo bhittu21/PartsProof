@@ -1,5 +1,5 @@
 # Makes out\PartsProof.msix, the package for the Microsoft Store. Build source\PartsProof.exe first.
-# identity.json holds test values until the Store gives the real ones (Partner Center, Product identity).
+# identity.json holds the values from Partner Center (Product identity). They are public and must match exactly.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $id = Get-Content "$PSScriptRoot\identity.json" -Raw | ConvertFrom-Json
