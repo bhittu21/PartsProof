@@ -3,7 +3,7 @@
 # PartsProof
 
 <!-- how-to video -->
-<a href="docs/video/partsproof-how-to.mp4"><img src="docs/images/video-preview.webp" width="820" alt="Short preview of the how-to video: save your parts list before a repair, then see what changed after it. Click to watch the full video."></a>
+<a href="https://bhittu21.github.io/PartsProof/assets/partsproof-how-to.mp4"><img src="docs/images/video-preview.webp" width="820" alt="Short preview of the how-to video: save your parts list before a repair, then see what changed after it. Click to watch the full video."></a>
 <!-- /how-to video -->
 
 ### Did your repair shop change your PC parts? Find out.
