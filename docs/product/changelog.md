@@ -10,6 +10,13 @@ when that matches its release model.
 > same change that bumps a released artifact's version. Keep released entries
 > newest-first and write them for users rather than contributors.
 
+## [PartsProof][1.0.1] — 2026-12-27
+
+### Changed
+
+- PartsProof no longer asks for administrator permission each time it opens. It still reads every part, but Windows usually keeps a drive's hours of use hidden without that permission.
+- A package for the Microsoft Store is built and tested with every change.
+
 ## [PartsProof][1.0.0] — 2026-12-27
 
 ### Added

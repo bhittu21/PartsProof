@@ -27,6 +27,7 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
           & $iscc /Qp installer\PartsProof.iss
           if ($LASTEXITCODE) { exit 1 }
+          store\build.ps1
           Copy-Item source\PartsProof.exe, Tests.exe out
           Get-FileHash out\* | Format-List
       - uses: actions/upload-artifact@v5
@@ -60,6 +61,10 @@ jobs:
         if: success() || failure()
         shell: powershell
         run: tests\sandbox.ps1 -Setup out\PartsProof-Setup.exe -Portable out\PartsProof.exe
+      - name: Install, use, and remove the Microsoft Store package
+        if: success() || failure()
+        shell: powershell
+        run: tests\store.ps1 -Package out\PartsProof.msix
       - name: Scan with Microsoft Defender
         if: matrix.os == 'windows-11-arm'
         shell: powershell
@@ -95,7 +100,7 @@ jobs:
             echo "| **PartsProof-Setup.exe** | Most people. Installs in a few clicks. |"
             echo "| **PartsProof.exe** | Running from a USB stick, with nothing to install. |"
             echo
-            echo "Windows may say it doesn't recognize the program. The [guide](https://github.com/$GITHUB_REPOSITORY#questions-people-ask) explains why and what to do."
+            echo "Windows may warn you about the program or block it, because it isn't signed yet. The [guide](https://github.com/$GITHUB_REPOSITORY#windows-warned-me-or-blocked-it) explains why and what to do."
             echo
             echo "## What's new"
             awk '/^## \[PartsProof\]/{n++; next} n==1' docs/product/changelog.md | sed 's/^###/####/'

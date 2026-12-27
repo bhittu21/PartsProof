@@ -110,6 +110,8 @@ static class Tests
         string docs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Store.FolderName);
         string stick = Path.Combine(Path.GetPathRoot(Environment.CurrentDirectory), "SomeFolder");
         Ok("portable: records beside the program", Store.FolderFor(stick) == Path.Combine(stick, Store.FolderName), Store.FolderFor(stick));
+        string store = @"C:\Program Files\WindowsApps\PartsProof_1\";
+        Ok("Microsoft Store: records in Documents", Store.FolderFor(store) == docs, Store.FolderFor(store));
         Ok("opened from a zip: records in Documents", Store.FolderFor(temp) == docs, Store.FolderFor(temp));
         Directory.Delete(temp, true);
 

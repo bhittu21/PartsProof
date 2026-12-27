@@ -26,7 +26,7 @@ namespace PcPartsCheck
 
         public MainForm()
         {
-            Text = "PartsProof 1.0";
+            Text = "PartsProof 1.0.1";
             Font = new Font("Segoe UI", 10f); ForeColor = Ink; BackColor = Soft;
             AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(980, 700); MinimumSize = new Size(820, 600); StartPosition = FormStartPosition.CenterScreen;
@@ -199,7 +199,7 @@ namespace PcPartsCheck
         static void Main()
         {
             // The uninstaller looks for this name and asks to close the program first. Everyone may see it, because
-            // the program can run as administrator while the uninstaller does not.
+            // the program may have been started as administrator while the uninstaller was not.
             var rule = new MutexSecurity(); bool first;
             rule.AddAccessRule(new MutexAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), MutexRights.Synchronize, AccessControlType.Allow));
             rule.AddAccessRule(new MutexAccessRule(WindowsIdentity.GetCurrent().User, MutexRights.FullControl, AccessControlType.Allow));

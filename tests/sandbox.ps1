@@ -31,6 +31,7 @@ $entry = Entry
 Ok 'listed in Windows installed apps' ($null -ne $entry)
 $exe = Join-Path $entry.InstallLocation 'PartsProof.exe'
 Ok 'program is there' (Test-Path $exe)
+Ok 'program does not ask for administrator permission' ([IO.File]::ReadAllText($exe) -match 'level="asInvoker"')
 Ok 'Start menu and desktop shortcuts' (-not ($links | Where-Object { -not (Test-Path $_) }))
 
 "--- Before service"

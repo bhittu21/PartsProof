@@ -10,7 +10,8 @@ This is PartsProof: a small Windows program that lists a computer's parts before
 
 - `source/`: the program. `Core.cs` reads, compares and saves. `Ui.cs` is the window. C# 5 and .NET Framework 4 only, with no other libraries, so it builds with the compiler already in Windows.
 - `installer/`: the setup program, made with Inno Setup 6.
-- `tests/`: `Tests.cs` uses made-up parts; `sandbox.ps1` installs, uses and removes the program on a throwaway Windows computer.
+- `store/`: the Microsoft Store package. `identity.json` holds test values until the Store listing exists.
+- `tests/`: `store.ps1` tries the Store package; `Tests.cs` uses made-up parts; `sandbox.ps1` installs, uses and removes the program on a throwaway Windows computer.
 - `README.md` is for people who are not technical. Keep it in everyday words.
 - Never remove a user's saved lists without asking, and never report a part Windows could not read as missing.
 
@@ -120,6 +121,7 @@ source\build.bat
 %WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe /main:Tests /out:Tests.exe /r:System.Management.dll source\Core.cs tests\Tests.cs
 Tests.exe
 ISCC.exe installer\PartsProof.iss
+powershell store\build.ps1
 ```
 
 A new version number goes in `source/Core.cs`, `source/Ui.cs`, `source/app.manifest`, `installer/PartsProof.iss` and `docs/product/changelog.md`. Merging it to `main` publishes the release.

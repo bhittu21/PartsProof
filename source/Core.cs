@@ -18,9 +18,9 @@ using System.Xml.Serialization;
 [assembly: AssemblyTitle("PartsProof")]
 [assembly: AssemblyProduct("PartsProof")]
 [assembly: AssemblyDescription("Did your repair shop change your PC parts? Find out.")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 
 namespace PcPartsCheck
 {
@@ -42,7 +42,7 @@ namespace PcPartsCheck
 
     public class Snapshot
     {
-        public string AppVersion = "1.0.0", Date = "", Job = "", Computer = "", Model = "", SystemSerial = "", Windows = "";
+        public string AppVersion = "1.0.1", Date = "", Job = "", Computer = "", Model = "", SystemSerial = "", Windows = "";
         public string DriveSource = "", BatterySource = "", NetworkSource = "";
         public bool Laptop;
         public List<Part> Parts = new List<Part>();
@@ -371,7 +371,7 @@ namespace PcPartsCheck
         /// (uninstalling must not take the records away) or opened from inside a zip (Windows clears that place).
         public static string FolderFor(string programFolder)
         {
-            bool installed = File.Exists(Path.Combine(programFolder, "unins000.exe"));
+            bool installed = File.Exists(Path.Combine(programFolder, "unins000.exe")) || programFolder.IndexOf(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) >= 0;   // setup program or Microsoft Store
             bool temporary = programFolder.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase);
             return installed || temporary ? Documents : Path.Combine(programFolder, FolderName);
         }
