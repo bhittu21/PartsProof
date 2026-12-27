@@ -27,6 +27,8 @@ $A = [Windows.Automation.AutomationElement]; $T = [Windows.Automation.TreeScope]
 function Win($like) { foreach ($i in 1..60) { foreach ($e in $A::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $any)) { if ($e.Current.Name -like $like) { return $e } }; Start-Sleep -Milliseconds 300 }; throw "no window $like" }
 function Named($w, $like) { foreach ($i in 1..80) { foreach ($e in $w.FindAll($T, $any)) { if ($e.Current.Name -like $like -and -not $e.Current.IsOffscreen) { return $e } }; Start-Sleep -Milliseconds 250 }; throw "never saw $like" }
 foreach ($e in $A::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $any)) { if ($e.Current.Name -eq 'System Properties') { $e.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } }
+Start-Sleep 2; Get-Process SystemProperties* -ErrorAction SilentlyContinue | Stop-Process -Force
+foreach ($e in $A::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $any)) { "window: $($e.Current.Name) $((Get-Process -Id $e.Current.ProcessId).Name)"; if ($e.Current.Name -eq 'Performance Options') { $e.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } }
 $script:t0 = $null; $script:log = New-Object Collections.ArrayList; $script:x = 1700; $script:y = 900
 function Mark($n, $r) { $o = @{ take = $script:take; name = $n; t = [math]::Round(([DateTime]::UtcNow - $script:t0).TotalSeconds, 2) }; if ($r) { $o.box = @([int]$r.X, [int]$r.Y, [int]$r.Width, [int]$r.Height) }; $null = $script:log.Add($o) }
 function Glide($tx, $ty) { $sx = $script:x; $sy = $script:y; foreach ($i in 1..40) { $p = $i / 40; $k = $p * $p * (3 - 2 * $p); $null = [N]::SetCursorPos([int]($sx + ($tx - $sx) * $k), [int]($sy + ($ty - $sy) * $k)); Start-Sleep -Milliseconds 15 }; $script:x = $tx; $script:y = $ty }
@@ -37,7 +39,7 @@ function Take($name, [scriptblock]$do) {
   $i.UseShellExecute = $false; $i.RedirectStandardInput = $true; $p = [Diagnostics.Process]::Start($i)
   foreach ($k in 1..100) { if ((Test-Path "$out\$name.raw.mkv") -and (Get-Item "$out\$name.raw.mkv").Length -gt 0) { break }; Start-Sleep -Milliseconds 50 }
   $script:t0 = [DateTime]::UtcNow; Start-Sleep 1
-  try { & $do; Start-Sleep 2 } catch { "PROBLEM in $name $_ line $($_.InvocationInfo.ScriptLineNumber)" } finally { $p.StandardInput.Write('q'); $p.StandardInput.Close(); $p.WaitForExit() }
+  try { & $do; Start-Sleep 2 } catch { "PROBLEM in $name $_ line $($_.InvocationInfo.ScriptLineNumber)" } finally { Mark 'end'; $p.StandardInput.Write('q'); $p.StandardInput.Close(); $p.WaitForExit() }
   & $env:FF -hide_banner -loglevel error -y -i "$out\$name.raw.mkv" -r 30 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart "$out\$name.mp4"; Remove-Item "$out\$name.raw.mkv"
   "$name $((Get-Item "$out\$name.mp4").Length)"
 }
@@ -84,7 +86,7 @@ Get-Process PartsProof | ForEach-Object { $null = $_.CloseMainWindow() }; Start-
 Take 'after' {
   $p = Start-Process "$src\PartsProof.exe" 'after' -PassThru; $w = Win 'PartsProof 1*'; $null = [N]::SetForegroundWindow($p.MainWindowHandle); Mark 'open' $w.Current.BoundingRectangle; Start-Sleep 1
   $r = (Named $w 'Compare with*').Current.BoundingRectangle; $r.Y += $r.Height + 12; $r.Width = 560
-  Click 'list' $r; Start-Sleep 1; $r.Y += $r.Height + 10; Click 'pick' $r; Start-Sleep 1
+  Click 'list' $r; Start-Sleep 1; $r.Y += $r.Height + 1; Click 'pick' $r; Start-Sleep 1
   Click 'two' (Named $w '2.*After*').Current.BoundingRectangle
   Mark 'result' (Named $w '* found. Ask*').Current.BoundingRectangle
   foreach ($c in 'Missing','Changed','Check by hand','Same model','Match') { foreach ($e in $w.FindAll($T, $any)) { $v = $null; if ($e.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$v) -and $v.Current.Value -eq $c) { Mark $c $e.Current.BoundingRectangle; break } } }
