@@ -26,7 +26,7 @@ namespace PcPartsCheck
 
         public MainForm()
         {
-            Text = "PartsProof 0.9.1 beta";
+            Text = "PartsProof 1.0";
             Font = new Font("Segoe UI", 10f); ForeColor = Ink; BackColor = Soft;
             AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(980, 700); MinimumSize = new Size(820, 600); StartPosition = FormStartPosition.CenterScreen;

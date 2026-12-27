@@ -2,12 +2,12 @@
 [Setup]
 AppId={{B1D2C0B4-6B0E-4B52-9C0C-2D7A5F0E9A11}
 AppName=PartsProof
-AppVersion=0.9.1
-AppVerName=PartsProof 0.9.1 beta
+AppVersion=1.0.0
+AppVerName=PartsProof 1.0
 AppPublisher=PartsProof
 AppPublisherURL=https://github.com/bhittu21/PartsProof
 AppMutex=PartsProofIsOpen
-VersionInfoVersion=0.9.1.0
+VersionInfoVersion=1.0.0.0
 ; For this user only, so no administrator password is needed.
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\PartsProof

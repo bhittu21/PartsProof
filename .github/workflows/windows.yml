@@ -87,5 +87,26 @@ jobs:
       - run: |
           version=$(sed -n 's/^AppVersion=//p' installer/PartsProof.iss | tr -d '\r')
           if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already published"; exit 0; fi
-          { echo "**PartsProof-Setup.exe** installs PartsProof. **PartsProof.exe** runs without installing, for example from a USB stick."; echo; echo '```'; (cd out && sha256sum PartsProof-Setup.exe PartsProof.exe); echo '```'; } > notes.md
-          gh release create "v$version" out/PartsProof-Setup.exe out/PartsProof.exe --target "$GITHUB_SHA" --title "PartsProof $version beta" --notes-file notes.md
+          {
+            echo "Did your repair shop change your PC parts? Find out. **Ready to use, plug and play.**"
+            echo
+            echo "| Download | Best for |"
+            echo "| --- | --- |"
+            echo "| **PartsProof-Setup.exe** | Most people. Installs in a few clicks. |"
+            echo "| **PartsProof.exe** | Running from a USB stick, with nothing to install. |"
+            echo
+            echo "Windows may say it doesn't recognize the program. The [guide](https://github.com/$GITHUB_REPOSITORY#questions-people-ask) explains why and what to do."
+            echo
+            echo "## What's new"
+            awk '/^## \[PartsProof\]/{n++; next} n==1' docs/product/changelog.md | sed 's/^###/####/'
+            echo "## Good to know"
+            echo "Tested on virtual Windows computers, including Windows 11. Not yet tried on a real laptop, so check that your saved list looks right before the repair."
+            echo
+            echo "<details><summary>File checksums (SHA-256)</summary>"
+            echo
+            echo '```'
+            (cd out && sha256sum PartsProof-Setup.exe PartsProof.exe)
+            echo '```'
+            echo "</details>"
+          } > notes.md
+          gh release create "v$version" out/PartsProof-Setup.exe out/PartsProof.exe --target "$GITHUB_SHA" --title "PartsProof $version" --notes-file notes.md

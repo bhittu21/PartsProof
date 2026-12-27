@@ -2,14 +2,18 @@
 
 # PartsProof
 
-PartsProof is a small Windows program. It makes a list of the parts inside your computer **before** a repair, then checks them again **after**. If a part is missing or different, it tells you.
+[![Latest release](https://img.shields.io/github/v/release/bhittu21/PartsProof?label=release&color=3A47E8)](https://github.com/bhittu21/PartsProof/releases/latest)
+[![Tested on Windows](https://github.com/bhittu21/PartsProof/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/bhittu21/PartsProof/actions/workflows/windows.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-08683F)](LICENSE)
+
+**Ready to use. Plug and play.** PartsProof is a free Windows program that makes a list of the parts inside your computer **before** a repair, then checks them again **after**. If a part is missing or different, it tells you.
 
 ### [⬇️ Download PartsProof for Windows](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe)
 
-It is free, needs no administrator password to install, and sends nothing over the internet.
-
-> [!IMPORTANT]
-> **This is a test version (0.9.1 beta).** It has been installed, used and removed on clean test copies of Windows, including Windows 11. It has not yet been tried on a real laptop, so don't use it as your only proof.
+- 🔌 **Plug and play.** Install it in a few clicks, or [run it straight from a USB stick](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe).
+- 🔒 **Private.** It sends nothing over the internet.
+- 🙌 **Made for everyone.** No tech skills or administrator password needed to install.
+- 🧹 **Easy to remove.** Uninstall it like any other program.
 
 ## How it works
 
@@ -71,6 +75,16 @@ No software can check everything, so these are your job:
 
 If you copied PartsProof to a USB stick, delete **PartsProof.exe** and the **PartsProof Records** folder from the stick too.
 
+## 💻 Will it work on my computer?
+
+| | |
+| --- | --- |
+| **Windows 11** | Yes. Tested. |
+| **Windows 10, 8 and 7** | Made for these, but not tested on them yet. Windows 7 may need a free Microsoft add-on called .NET Framework 4. |
+| **Mac, phone or tablet** | No. |
+
+**Good to know:** every version is tested on virtual Windows computers, which don't have a real battery, screen or RAM sticks. It hasn't been tried on a real laptop yet. So when you save your list, check that the parts look right before you go to the shop. PartsProof can't catch every swap, so use it together with your photos and the bill.
+
 ## Questions people ask
 
 <details open>
@@ -96,13 +110,6 @@ Yes. [Download PartsProof.exe](https://github.com/bhittu21/PartsProof/releases/l
 Motherboard, processor, RAM (memory), drives, battery, graphics and network card. On laptops, it also checks the screen and camera.
 
 Some parts don't share a serial number. For those, PartsProof can only tell you that the model is the same, or ask you to check by hand.
-</details>
-
-<details>
-<summary><b>Does it work on my computer?</b></summary>
-<br>
-
-It's made for Windows 7, 8, 10 and 11. Windows 7 may need a free Microsoft add-on called .NET Framework 4. It doesn't work on Mac, phones or tablets.
 </details>
 
 <details>

@@ -10,7 +10,7 @@ when that matches its release model.
 > same change that bumps a released artifact's version. Keep released entries
 > newest-first and write them for users rather than contributors.
 
-## [PartsProof][0.9.1 beta] — 2026-12-27
+## [PartsProof][1.0.0] — 2026-12-27
 
 ### Added
 
@@ -26,6 +26,6 @@ when that matches its release model.
 - A battery that was removed was marked "Check by hand" instead of "Missing".
 - Lists were lost if the program was opened from inside a zip file.
 
-## [PartsProof][0.9 beta] — 2026-12-26
+## [PartsProof][0.9.0] — 2026-12-26
 
 - First version.
