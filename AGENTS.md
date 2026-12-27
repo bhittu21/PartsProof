@@ -10,8 +10,7 @@ This is PartsProof: a small Windows program that lists a computer's parts before
 
 - `source/`: the program. `Core.cs` reads, compares and saves. `Ui.cs` is the window. C# 5 and .NET Framework 4 only, with no other libraries, so it builds with the compiler already in Windows.
 - `installer/`: the setup program, made with Inno Setup 6.
-- `store/`: the Microsoft Store package. `identity.json` holds test values until the Store listing exists.
-- `tests/`: `store.ps1` tries the Store package; `Tests.cs` uses made-up parts; `sandbox.ps1` installs, uses and removes the program on a throwaway Windows computer.
+
 - `README.md` is for people who are not technical. Keep it in everyday words.
 - Never remove a user's saved lists without asking, and never report a part Windows could not read as missing.
 
