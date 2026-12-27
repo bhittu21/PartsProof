@@ -2,12 +2,12 @@
 [Setup]
 AppId={{B1D2C0B4-6B0E-4B52-9C0C-2D7A5F0E9A11}
 AppName=PartsProof
-AppVersion=1.0.0
-AppVerName=PartsProof 1.0
+AppVersion=1.0.1
+AppVerName=PartsProof 1.0.1
 AppPublisher=PartsProof
 AppPublisherURL=https://github.com/bhittu21/PartsProof
 AppMutex=PartsProofIsOpen
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 ; For this user only, so no administrator password is needed.
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\PartsProof
@@ -32,8 +32,7 @@ Name: "{autoprograms}\PartsProof"; Filename: "{app}\PartsProof.exe"
 Name: "{autodesktop}\PartsProof"; Filename: "{app}\PartsProof.exe"
 
 [Run]
-; shellexec lets Windows ask for permission when the program starts.
-Filename: "{app}\PartsProof.exe"; Description: "Open PartsProof now"; Flags: postinstall nowait skipifsilent shellexec
+Filename: "{app}\PartsProof.exe"; Description: "Open PartsProof now"; Flags: postinstall nowait skipifsilent
 
 [Code]
 function InitializeSetup: Boolean;

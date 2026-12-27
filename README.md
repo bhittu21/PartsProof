@@ -15,6 +15,9 @@
 - 🙌 **Made for everyone.** No tech skills or administrator password needed to install.
 - 🧹 **Easy to remove.** Uninstall it like any other program.
 
+> [!NOTE]
+> **Windows may warn you about PartsProof, or block it.** It's new, and it isn't signed with a security certificate yet. [See what to do](#windows-warned-me-or-blocked-it).
+
 ## How it works
 
 ![Three steps. 1, before: PartsProof writes down your parts. 2, repair: the shop does its work. 3, after: PartsProof looks again and compares.](docs/images/steps.png)
@@ -23,13 +26,21 @@
 
 ![1, download: get the setup file. 2, open it: double-click it, then press Install. 3, done: look for PartsProof on your desktop.](docs/images/install.png)
 
-Windows may say it doesn't recognize PartsProof. [Here's why, and what to do](#questions-people-ask).
+### Windows warned me or blocked it
+
+Windows is careful with new programs from makers it doesn't know yet. What to do depends on the message:
+
+| What you see | What to do |
+| --- | --- |
+| A blue box: **Windows protected your PC** | If you downloaded PartsProof from this page and want to go on, click **More info**, then **Run anyway**. |
+| **Smart App Control** blocked it | Windows has no "allow" button for one program, so PartsProof can't run on that computer yet. Please don't turn off your protection just for PartsProof. |
+| A **virus or threat** was found | Don't run it. [Send us a picture of the message](https://github.com/bhittu21/PartsProof/issues/new) so we can check it. |
 
 ## 🟢 Before you go to the shop
 
 You need a USB stick and your phone.
 
-1. **Open PartsProof** from your desktop. If Windows asks for permission, press **Yes**.
+1. **Open PartsProof** from your desktop.
 2. Press **1. Before service: save parts** and wait for the list.
 3. **Take a photo of the record code.** It looks like `C5B2-1F77`.
 4. If a part has a yellow note, **take a photo of that part** or its sticker too. Don't open the computer if you're not sure how. Ask the shop to show you the part instead.
@@ -86,15 +97,6 @@ If you copied PartsProof to a USB stick, delete **PartsProof.exe** and the **Par
 **Good to know:** every version is tested on virtual Windows computers, which don't have a real battery, screen or RAM sticks. It hasn't been tried on a real laptop yet. So when you save your list, check that the parts look right before you go to the shop. PartsProof can't catch every swap, so use it together with your photos and the bill.
 
 ## Questions people ask
-
-<details open>
-<summary><b>Windows shows a warning when I open it. Why?</b></summary>
-<br>
-
-PartsProof is new and doesn't have a paid security certificate yet, so Windows may say it doesn't recognize it. If you downloaded it from this page and want to go on, click **More info**, then **Run anyway**. If you're not comfortable with that, don't run it. Some computers block new programs completely, and then PartsProof can't be used there.
-
-When PartsProof opens, Windows may also ask if it can make changes to your device. It asks for this permission so it can read more details, such as how many hours a drive has been used.
-</details>
 
 <details>
 <summary><b>Can I use it without installing?</b></summary>
