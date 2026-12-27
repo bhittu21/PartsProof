@@ -100,7 +100,8 @@ namespace PcPartsCheck
         static Button Btn(string t, bool main)
         {
             var b = new Button { Text = t, FlatStyle = FlatStyle.Flat, AutoSize = true, Padding = new Padding(10, main ? 8 : 3, 10, main ? 8 : 3), Margin = new Padding(4), BackColor = main ? Blue : Color.White, ForeColor = main ? Color.White : Ink };
-            if (main) { b.Font = new Font("Segoe UI", 11f, FontStyle.Bold); b.FlatAppearance.BorderSize = 0; } else b.FlatAppearance.BorderColor = Color.FromArgb(170, 178, 190);
+            // A fixed height: with AutoSize, Windows measures the text wrapped in a narrow column and makes the button several lines tall.
+            if (main) { b.AutoSize = false; b.Height = 48; b.Font = new Font("Segoe UI", 11f, FontStyle.Bold); b.FlatAppearance.BorderSize = 0; } else b.FlatAppearance.BorderColor = Color.FromArgb(170, 178, 190);
             b.EnabledChanged += (s, e) => { if (main) b.BackColor = b.Enabled ? Blue : Color.FromArgb(205, 211, 220); };
             return b;
         }

@@ -38,6 +38,8 @@ $p = Start-Process $exe -PassThru; $w = Window $p; Shot '1-open'
 $area = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea; $r = $w.Current.BoundingRectangle
 "    window $($r.Width)x$($r.Height), screen $($area.Width)x$($area.Height)"
 Ok 'window fits the screen' ($r.Width -le $area.Width -and $r.Height -le $area.Height -and $r.Top -ge $area.Top)
+$h = (Named $w '1.*Before service*').Current.BoundingRectangle.Height; "    main button $h high"
+Ok 'buttons leave room for the results' ($h -lt $r.Height / 6)
 Press $w '1.*Before service*'
 $said = WaitFor $w 'Saved. Record code:*'; "    $said"; Start-Sleep 1; Shot '2-before'
 $file = @(Get-ChildItem $records -Filter 'Before_*.pcparts')

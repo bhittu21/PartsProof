@@ -20,6 +20,7 @@ when that matches its release model.
 
 ### Fixed
 
+- On real Windows, the two main buttons were very tall and left little room for the results.
 - The bottom buttons could be off the screen on small laptops with large text.
 - Dates were saved in the local calendar, such as Thai or Hijri, which mixed up the order of saved lists.
 - A battery that was removed was marked "Check by hand" instead of "Missing".
