@@ -60,14 +60,20 @@ jobs:
         if: success() || failure()
         shell: powershell
         run: tests\sandbox.ps1 -Setup out\PartsProof-Setup.exe -Portable out\PartsProof.exe
-      - name: TEMP look
-        if: always() && matrix.os == 'windows-11-arm'
+      - name: Scan with Microsoft Defender
+        if: matrix.os == 'windows-11-arm'
         shell: powershell
         run: |
-          $c = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"; foreach ($f in 'PartsProof-Setup.exe','PartsProof.exe') { & $c -Scan -ScanType 3 -DisableRemediation -File (Resolve-Path "out\$f").Path; "DEFENDER $f $LASTEXITCODE" }
+          foreach ($f in 'PartsProof-Setup.exe', 'PartsProof.exe') {
+            & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -DisableRemediation -File (Resolve-Path "out\$f").Path
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - name: TEMP look
+        if: always() && matrix.os == 'windows-2025'
+        shell: powershell
+        run: |
           Add-Type -AssemblyName System.Drawing
           foreach ($n in '2-before','4-after-swapped','5-delete-lists') { $m=[Drawing.Image]::FromFile((Resolve-Path "shots\$n.png")); $o=New-Object IO.MemoryStream; $m.Save($o,[Drawing.Imaging.ImageFormat]::Jpeg); $b=[Convert]::ToBase64String($o.ToArray()); for($i=0;$i -lt $b.Length;$i+=4000){ "IMG $n " + $b.Substring($i,[Math]::Min(4000,$b.Length-$i)) } }
-          exit 0
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: "screenshots-${{ matrix.os }}", path: shots }
