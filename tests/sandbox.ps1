@@ -82,4 +82,19 @@ Press $w '1.*Before service*'; $null = WaitFor $w 'Saved. Record code:*'
 Ok 'portable list saved beside the program' (@(Get-ChildItem "$dir\PartsProof Records" -Filter 'Before_*.pcparts').Count -eq 1)
 $null = $p.CloseMainWindow(); $null = $p.WaitForExit(15000)
 
+"--- Uninstall and delete the lists"
+$null = Start-Process $Setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+$note = Join-Path $records 'my own note.txt'; Set-Content $note 'keep me'
+$q = Start-Process $un '/SILENT /NORESTART' -PassThru; $yes = $null
+foreach ($i in 1..60) {
+  foreach ($e in $A::RootElement.FindAll([Windows.Automation.TreeScope]::Children, [Windows.Automation.Condition]::TrueCondition)) { if ($e.Current.Name -like '*Uninstall*' -or $e.Current.Name -eq 'PartsProof') { $yes = Named $e 'Yes' } ; if ($yes) { break } }
+  if ($yes) { break }; Start-Sleep -Milliseconds 500
+}
+Shot '5-delete-lists'
+Ok 'asks about saved lists' ($null -ne $yes)
+if ($yes) { $null = [Native.User]::PostMessage([IntPtr]$yes.Current.NativeWindowHandle, 0xF5, 0, 0) }
+foreach ($i in 1..40) { if (-not (Get-ChildItem $records -Filter '*.pcparts')) { break }; Start-Sleep -Milliseconds 500 }
+Ok 'lists deleted after Yes' (-not (Get-ChildItem $records | Where-Object Name -match '^(Before|After)_'))
+Ok 'other files in that folder are left alone' (Test-Path $note)
+
 if ($script:bad) { "$script:bad FAILED"; exit 1 } else { 'All passed' }

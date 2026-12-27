@@ -1,0 +1,30 @@
+# Changelog
+
+Document notable user-visible changes to this project here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project may follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
+when that matches its release model.
+
+> Maintenance: add a `## [<artifact>][<version>] — YYYY-MM-DD` section in the
+> same change that bumps a released artifact's version. Keep released entries
+> newest-first and write them for users rather than contributors.
+
+## [PartsProof][0.9.1 beta] — 2026-12-27
+
+### Added
+
+- A setup program that needs no administrator password, and normal removal from Windows settings.
+- A **Copy to USB stick** button that copies the program and your saved lists.
+- Lists on a plugged-in USB stick are found automatically.
+
+### Fixed
+
+- The bottom buttons could be off the screen on small laptops with large text.
+- Dates were saved in the local calendar, such as Thai or Hijri, which mixed up the order of saved lists.
+- A battery that was removed was marked "Check by hand" instead of "Missing".
+- Lists were lost if the program was opened from inside a zip file.
+
+## [PartsProof][0.9 beta] — 2026-12-26
+
+- First version.

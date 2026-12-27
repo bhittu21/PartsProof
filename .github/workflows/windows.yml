@@ -60,6 +60,32 @@ jobs:
         if: success() || failure()
         shell: powershell
         run: tests\sandbox.ps1 -Setup out\PartsProof-Setup.exe -Portable out\PartsProof.exe
+      - name: TEMP look
+        if: always() && matrix.os == 'windows-11-arm'
+        shell: powershell
+        run: |
+          $c = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"; foreach ($f in 'PartsProof-Setup.exe','PartsProof.exe') { & $c -Scan -ScanType 3 -DisableRemediation -File (Resolve-Path "out\$f").Path; "DEFENDER $f $LASTEXITCODE" }
+          Add-Type -AssemblyName System.Drawing
+          foreach ($n in '2-before','4-after-swapped','5-delete-lists') { $m=[Drawing.Image]::FromFile((Resolve-Path "shots\$n.png")); $o=New-Object IO.MemoryStream; $m.Save($o,[Drawing.Imaging.ImageFormat]::Jpeg); $b=[Convert]::ToBase64String($o.ToArray()); for($i=0;$i -lt $b.Length;$i+=4000){ "IMG $n " + $b.Substring($i,[Math]::Min(4000,$b.Length-$i)) } }
+          exit 0
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: "screenshots-${{ matrix.os }}", path: shots }
+  publish:
+    # Runs once for each new version, after everything above passed.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: try
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: PartsProof, path: out }
+      - run: |
+          version=$(sed -n 's/^AppVersion=//p' installer/PartsProof.iss | tr -d '\r')
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already published"; exit 0; fi
+          { echo "**PartsProof-Setup.exe** installs PartsProof. **PartsProof.exe** runs without installing, for example from a USB stick."; echo; echo '```'; (cd out && sha256sum PartsProof-Setup.exe PartsProof.exe); echo '```'; } > notes.md
+          gh release create "v$version" out/PartsProof-Setup.exe out/PartsProof.exe --target "$GITHUB_SHA" --title "PartsProof $version beta" --notes-file notes.md
