@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
     paths: [website/**, .github/workflows/website.yml]
+  # GitHub's own Pages build puts the README in place of the website. This puts the website back.
+  workflow_run:
+    workflows: [pages-build-deployment]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +31,7 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v5
       - name: Tell Bing and other IndexNow search engines
+        if: github.event_name != 'workflow_run'
         continue-on-error: true
         run: |
           grep -oP '(?<=<loc>)[^<]+' website/sitemap.xml | jq -Rn --arg key "$(cat website/indexnow.txt)" \

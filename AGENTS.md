@@ -114,7 +114,7 @@ guidance.
 
 ## Build and test commands
 
-Run these on Windows from the repository root. `.github/workflows/windows.yml` runs all of them on every push.
+Run these on Windows from the repository root. `.github/workflows/windows.yml` runs all of them on every pull request and on `main`.
 
 ```bat
 source\build.bat

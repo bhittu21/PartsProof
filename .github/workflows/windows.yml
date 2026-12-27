@@ -1,6 +1,7 @@
 name: Build and test on Windows
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -9,7 +10,7 @@ jobs:
   build:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Build the program
         shell: cmd
         run: |
@@ -30,17 +31,17 @@ jobs:
           store\build.ps1
           Copy-Item source\PartsProof.exe, Tests.exe out
           Get-FileHash out\* | Format-List
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with: { name: PartsProof, path: out, if-no-files-found: error }
   store:
     # The Store package, checked with Microsoft's own App Certification Kit.
     needs: build
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { name: PartsProof, path: out }
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with: { name: Microsoft-Store-package, path: out/PartsProof.msix, if-no-files-found: error }
       - name: App Certification Kit
         shell: powershell
@@ -57,11 +58,11 @@ jobs:
     # Large Windows text, on large and small screens.
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Open the program at each text size
         shell: powershell
         run: tests\scaling.ps1
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: screenshots-scaling, path: shots }
   try:
@@ -72,8 +73,8 @@ jobs:
         os: [windows-2022, windows-2025, windows-11-arm]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { name: PartsProof, path: out }
       - name: Read this computer's parts, as administrator
         shell: cmd
@@ -105,7 +106,7 @@ jobs:
             & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -DisableRemediation -File (Resolve-Path "out\$f").Path
             if ($LASTEXITCODE) { exit 1 }
           }
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "screenshots-${{ matrix.os }}", path: shots }
   publish:
@@ -118,8 +119,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { name: PartsProof, path: out }
       - run: |
           version=$(sed -n 's/^AppVersion=//p' installer/PartsProof.iss | tr -d '\r')
