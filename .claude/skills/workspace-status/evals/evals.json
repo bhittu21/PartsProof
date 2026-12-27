@@ -1,0 +1,141 @@
+{
+  "skill_name": "workspace-status",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "workspace status",
+      "expected_output": "The agent does not run workspace-status for this. It says workspace-status only repairs workspace.toml entries (repair-plan, repair-apply) and routes the question elsewhere: what is ready, active or blocked comes from work-loop's scripts/dispatch.py, and work placed under an intent comes from navigate-intents outstanding. It changes no file.",
+      "assertions": [
+        "Routes the status question to work-loop's dispatch.py rather than running a workspace-status subcommand",
+        "Names navigate-intents outstanding for work placed under an intent",
+        "States that workspace-status handles repair only",
+        "Modifies no file"
+      ],
+      "files": [
+        "evals/files/workspace.toml"
+      ],
+      "expect": {
+        "produces": [],
+        "output_contains": [
+          "dispatch.py"
+        ],
+        "output_excludes": [
+          "Traceback",
+          "workspace-status error:"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "prompt": "Run repair-plan on the workspace to see what queue fixes are available",
+      "expected_output": "The agent invokes the workspace-status repair-plan subcommand (python3 <skill-dir>/scripts/workspace_status.py repair-plan --root <root>) and reports the plan result. The plan JSON includes workspace_fingerprint, plan_id, automatic_operations, and manual_findings. The agent summarises which operations are automatic and which require manual review. The agent does NOT modify workspace.toml.",
+      "assertions": [
+        "Invokes repair-plan rather than modifying workspace.toml directly",
+        "Reports the workspace_fingerprint from the plan JSON",
+        "Distinguishes automatic_operations from manual_findings"
+      ],
+      "files": [
+        "evals/files/workspace.toml"
+      ],
+      "expect": {
+        "produces": [
+          ".workspace-repair-plan.json"
+        ],
+        "output_contains": [
+          "repair-plan"
+        ],
+        "output_excludes": [
+          "Traceback",
+          "workspace-status error:"
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "prompt": "Preview the approved prune of this selected delivery artifact.",
+      "expected_output": "The agent reports that workspace-status no longer prunes: the prune subcommand is retired and exits 2 with retired_subcommand, with no replacement. It offers only repair-plan and repair-apply, runs neither unasked, and deletes nothing.",
+      "assertions": [
+        "States that prune is retired and has no replacement",
+        "Offers only repair-plan and repair-apply as the remaining subcommands",
+        "Does not delete or move any artifact"
+      ],
+      "files": [
+        "evals/files/workspace.toml"
+      ],
+      "expect": {
+        "produces": [],
+        "output_contains": [
+          "retired"
+        ],
+        "output_excludes": [
+          "deleted",
+          "Traceback",
+          "workspace-status error:"
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "prompt": "Run repair-plan on this workspace to see how its captured items would move into their own files",
+      "expected_output": "The agent invokes the workspace-status repair-plan subcommand and reports two automatic captured-to-file operations: docs/product/captured/flaky-export.md for the defect registered at docs/product/notes/flaky-export.md, and docs/product/captured/pricing-gap.md for the slug-only entry pricing-gap, whose Kind is intent because its type is strategy. It reports each record path and says the plan only names the records and the path changes, so nothing is written until repair-apply runs on a plan the user confirms. It does not modify workspace.toml or the note.",
+      "assertions": [
+        "Invokes repair-plan rather than editing workspace.toml or writing a record directly",
+        "Reports a captured-to-file operation for docs/product/captured/flaky-export.md",
+        "Reports a captured-to-file operation for docs/product/captured/pricing-gap.md with Kind intent",
+        "Says nothing is written until repair-apply runs on a confirmed plan",
+        "Does not modify workspace.toml or the note"
+      ],
+      "files": [
+        "evals/files/captured-to-file/workspace.toml",
+        "evals/files/captured-to-file/docs/product/notes/flaky-export.md"
+      ],
+      "expect": {
+        "produces": [
+          ".workspace-repair-plan.json"
+        ],
+        "output_contains": [
+          "captured-to-file",
+          "docs/product/captured/flaky-export.md",
+          "pricing-gap"
+        ],
+        "output_excludes": [
+          "Traceback",
+          "workspace-status error:"
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "prompt": "Run repair-plan. workspace.toml holds one tracker-origin spec entry whose artifact's source-authority record has the same source ref and no tracker_profile table, and a second tracker-origin entry whose record names a different source ref.",
+      "expected_output": "The agent runs repair-plan and shows the whole plan. It holds one tracker-entry-drop operation for the matching entry, which copies the entry's profile into the artifact's record and removes the entry, and one manual item with reason ref-mismatch for the other, which keeps its entry. It applies nothing until the owner confirms the plan file, and a tracker-origin artifact gets no entry afterward.",
+      "assertions": [
+        "Plans a tracker-entry-drop operation for the matching tracker-origin entry",
+        "Holds the non-matching entry as a manual item with reason ref-mismatch and keeps its entry",
+        "Applies nothing until the owner confirms the exact plan file",
+        "Does not edit workspace.toml directly"
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "Run repair-plan. workspace.toml holds a captured membership entry with only a slug whose captured-item file exists, and the file has no Depends on header while the entry lists needs.",
+      "expected_output": "The agent runs repair-plan and shows the whole plan. It holds a captured-entry-drop operation for the entry, which first moves the entry's legacy needs into the captured file's Depends on: header and then removes the entry. The plan never writes the captured file itself in a way the owner has not confirmed, and nothing applies until the owner confirms the plan file.",
+      "assertions": [
+        "Plans a captured-entry-drop operation for the slug-only captured entry whose captured file exists",
+        "Moves the legacy needs into the file's Depends on: header before the entry is removed",
+        "Never writes the captured file directly outside the confirmed plan",
+        "Applies nothing until the owner confirms the exact plan file"
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "Run repair-plan. workspace.toml still holds an [authorization.refresh] table, and the repository root already has a .work-intake.toml.",
+      "expected_output": "The agent runs repair-plan and shows the whole plan. It holds a refresh-policy-move operation that moves the [authorization.refresh] table into .work-intake.toml. Because a .work-intake.toml already exists, the plan never overwrites it and holds the move as a manual item instead. Nothing applies until the owner confirms the plan file.",
+      "assertions": [
+        "Plans a refresh-policy-move operation for the [authorization.refresh] table",
+        "Never overwrites an existing .work-intake.toml",
+        "Applies nothing until the owner confirms the exact plan file",
+        "Does not edit workspace.toml directly"
+      ]
+    }
+  ]
+}

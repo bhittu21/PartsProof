@@ -5,6 +5,9 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Media;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace PcPartsCheck
@@ -15,7 +18,7 @@ namespace PcPartsCheck
         static readonly Color BadB = Color.FromArgb(253, 227, 225), BadF = Color.FromArgb(140, 29, 24), WarnB = Color.FromArgb(255, 240, 204), WarnF = Color.FromArgb(107, 71, 0), GoodB = Color.FromArgb(220, 243, 227), GoodF = Color.FromArgb(20, 83, 45), GreyB = Color.FromArgb(230, 233, 238);
         readonly TextBox job = new TextBox();
         readonly ComboBox records = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-        readonly Button before, after, report, folder;
+        readonly Button before, after, report, folder, stick;
         readonly Label banner = new Label();
         readonly DataGridView grid = new DataGridView();
         readonly BackgroundWorker worker = new BackgroundWorker { WorkerReportsProgress = true };
@@ -23,7 +26,7 @@ namespace PcPartsCheck
 
         public MainForm()
         {
-            Text = "PartsProof 0.9 beta";
+            Text = "PartsProof 1.0";
             Font = new Font("Segoe UI", 10f); ForeColor = Ink; BackColor = Soft;
             AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(980, 700); MinimumSize = new Size(820, 600); StartPosition = FormStartPosition.CenterScreen;
@@ -48,7 +51,8 @@ namespace PcPartsCheck
 
             var bottom = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, Margin = new Padding(0) };
             report = Btn("Open or print report", false); folder = Btn("Open records folder", false); report.Enabled = false;
-            bottom.Controls.Add(report); bottom.Controls.Add(folder);
+            stick = Btn("Copy to USB stick", false); stick.Visible = !Store.OnStick();
+            bottom.Controls.Add(report); bottom.Controls.Add(stick); bottom.Controls.Add(folder);
             var head = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 1, RowCount = 2, Margin = new Padding(0, 0, 0, 12) };
             var name = Lbl("PartsProof"); name.Font = new Font("Segoe UI", 18f, FontStyle.Bold); name.ForeColor = Blue;
             var tag = Lbl("Did your repair shop change your PC parts? Find out."); tag.Font = new Font("Segoe UI", 11f);
@@ -60,6 +64,7 @@ namespace PcPartsCheck
             after.Click += (s, e) => { var r = records.SelectedItem as Saved; if (r != null) Start(r); };
             report.Click += (s, e) => Open(lastReport);
             folder.Click += (s, e) => Open(Store.Folder);
+            stick.Click += (s, e) => CopyToStick();
             worker.DoWork += Work; worker.RunWorkerCompleted += Done;
             worker.ProgressChanged += (s, e) => Say((string)e.UserState, GreyB, Ink);
             FormClosing += (s, e) => { if (worker.IsBusy) e.Cancel = true; };
@@ -67,11 +72,36 @@ namespace PcPartsCheck
             Say(records.Items.Count == 0 ? "Start with step 1, before you hand over the computer." : "Before service, use step 1. After service, choose the saved record and use step 2.", GreyB, Ink);
         }
 
+        // Large Windows text (125%, 150%) can make the window taller than a small laptop screen, hiding the bottom buttons.
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            var area = Screen.FromControl(this).WorkingArea;
+            MinimumSize = new Size(Math.Min(MinimumSize.Width, area.Width), Math.Min(MinimumSize.Height, area.Height));
+            Size = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
+            Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2);
+        }
+
+        void CopyToStick()
+        {
+            var sticks = Store.Sticks();
+            if (sticks.Count == 0) { MessageBox.Show(this, "Plug in a USB stick, wait a few seconds, then press this button again.", "PartsProof", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            foreach (var d in sticks)
+            {
+                string name = d.Name + (d.VolumeLabel == "" ? "" : " (" + d.VolumeLabel + ")");
+                if (MessageBox.Show(this, "Copy PartsProof and your saved lists to " + name + "?", "PartsProof", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) continue;
+                try { Store.CopyTo(d.Name, Application.ExecutablePath); Say("Copied to " + name + ". Take the stick out and keep it at home during the repair.", GoodB, GoodF); }
+                catch (Exception x) { Say("Could not copy to " + name + ": " + x.Message, BadB, BadF); }
+                return;
+            }
+        }
+
         static Label Lbl(string t) { return new Label { Text = t, AutoSize = true, Margin = new Padding(4, 0, 4, 0) }; }
         static Button Btn(string t, bool main)
         {
             var b = new Button { Text = t, FlatStyle = FlatStyle.Flat, AutoSize = true, Padding = new Padding(10, main ? 8 : 3, 10, main ? 8 : 3), Margin = new Padding(4), BackColor = main ? Blue : Color.White, ForeColor = main ? Color.White : Ink };
-            if (main) { b.Font = new Font("Segoe UI", 11f, FontStyle.Bold); b.FlatAppearance.BorderSize = 0; } else b.FlatAppearance.BorderColor = Color.FromArgb(170, 178, 190);
+            // A fixed height: with AutoSize, Windows measures the text wrapped in a narrow column and makes the button several lines tall.
+            if (main) { b.AutoSize = false; b.Height = 48; b.Font = new Font("Segoe UI", 11f, FontStyle.Bold); b.FlatAppearance.BorderSize = 0; } else b.FlatAppearance.BorderColor = Color.FromArgb(170, 178, 190);
             b.EnabledChanged += (s, e) => { if (main) b.BackColor = b.Enabled ? Blue : Color.FromArgb(205, 211, 220); };
             return b;
         }
@@ -89,7 +119,7 @@ namespace PcPartsCheck
         public void Start(Saved old)
         {
             if (worker.IsBusy) return;
-            before.Enabled = after.Enabled = report.Enabled = records.Enabled = job.Enabled = false; grid.Rows.Clear(); UseWaitCursor = true;
+            before.Enabled = after.Enabled = report.Enabled = stick.Enabled = records.Enabled = job.Enabled = false; grid.Rows.Clear(); UseWaitCursor = true;
             Say("Reading the parts...", GreyB, Ink);
             worker.RunWorkerAsync(new object[] { old, job.Text });
         }
@@ -124,7 +154,7 @@ namespace PcPartsCheck
 
         void Done(object sender, RunWorkerCompletedEventArgs e)
         {
-            UseWaitCursor = false; before.Enabled = records.Enabled = job.Enabled = true; after.Enabled = records.Items.Count > 0;
+            UseWaitCursor = false; before.Enabled = stick.Enabled = records.Enabled = job.Enabled = true; after.Enabled = records.Items.Count > 0;
             if (e.Error != null) { Say("The check did not finish: " + e.Error.Message, BadB, BadF); return; }
             var r = (Result)e.Result; lastReport = r.Html; report.Enabled = true;
             if (r.Before != null) ShowBefore(r); else ShowAfter(r);
@@ -142,7 +172,7 @@ namespace PcPartsCheck
             }
             foreach (string w in Comparer.Weak(r.Now).Where(x => x.EndsWith(": not detected") || x.EndsWith(": Windows could not read it")))
             { int i = w.IndexOf(": "); int n = grid.Rows.Add(w.Substring(0, i), w.Substring(i + 2), "Photograph the part or its sticker"); Tint(n, 2, WarnB, WarnF); }
-            Say("Saved. Record code: " + r.Before.Code + ". Photograph this code and keep a copy of the records folder away from this computer.", GoodB, GoodF);
+            Say("Saved. Record code: " + r.Before.Code + ". Photograph this code. " + (Store.OnStick() ? "Keep the USB stick at home during the repair." : "Then press Copy to USB stick and keep the stick at home."), GoodB, GoodF);
         }
         void ShowAfter(Result r)
         {
@@ -166,6 +196,17 @@ namespace PcPartsCheck
     static class Program
     {
         [STAThread]
-        static void Main() { Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.Run(new MainForm()); }
+        static void Main()
+        {
+            // The uninstaller looks for this name and asks to close the program first. Everyone may see it, because
+            // the program can run as administrator while the uninstaller does not.
+            var rule = new MutexSecurity(); bool first;
+            rule.AddAccessRule(new MutexAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), MutexRights.Synchronize, AccessControlType.Allow));
+            rule.AddAccessRule(new MutexAccessRule(WindowsIdentity.GetCurrent().User, MutexRights.FullControl, AccessControlType.Allow));
+            Mutex open = null;
+            try { open = new Mutex(false, "PartsProofIsOpen", out first, rule); } catch (UnauthorizedAccessException) { }
+            Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.Run(new MainForm());
+            GC.KeepAlive(open);
+        }
     }
 }

@@ -2,3 +2,36 @@
 PartsProof Records/
 *.pcparts
 source/PartsProof.exe
+out/
+shots/
+
+# From the agent-ready-repo core pack
+.adapt-install-marker.toml
+docs/specs/**/.supervisor/
+docs/specs/**/*.json.lock
+docs/specs/**/*.json.lock.reclaim.*
+.worktrees/
+.eval-workspace/
+docs/specs/**/notes/implementer-*.md
+CLAUDE.local.md
+.claude/settings.local.json
+AGENTS.local.md
+.DS_Store
+*.swp
+.vscode/
+.idea/
+__pycache__/
+*.egg-info/
+*.pyc
+.workspace-repair-plan.json
+.workspace-repair.lock
+.workspace-repair.lock.*.tmp
+.workspace.toml.*.tmp
+.plan.*.tmp
+.context/
+docs/knowledge/**/.append-*.jsonl.tmp
+docs/knowledge/.append-*.jsonl.tmp
+docs/knowledge/**/*.lock
+docs/knowledge/*.lock
+docs/knowledge/**/*.lock.stale-*
+docs/knowledge/*.lock.stale-*

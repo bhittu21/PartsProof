@@ -1,0 +1,15 @@
+["ini-001"]
+name = "Completion receipt fixture"
+status = "active"
+milestone = "receipt"
+
+["ini-001".work]
+queue = [
+  {path = "docs/specs/dependant/spec.md", kind = "spec", source = {mode = "repo-origin"}, summary = "Dependant", needs = []},
+]
+active = []
+shipped = []
+
+[backlog]
+open = []
+closed = []

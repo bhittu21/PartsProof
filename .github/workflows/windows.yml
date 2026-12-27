@@ -1,0 +1,112 @@
+name: Build and test on Windows
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the program
+        shell: cmd
+        run: |
+          call source\build.bat
+          if not exist source\PartsProof.exe exit /b 1
+      - name: Test with made-up parts
+        shell: cmd
+        run: |
+          %WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe /nologo /main:Tests /out:Tests.exe /r:System.Management.dll source\Core.cs tests\Tests.cs || exit /b 1
+          Tests.exe
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc /Qp installer\PartsProof.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item source\PartsProof.exe, Tests.exe out
+          Get-FileHash out\* | Format-List
+      - uses: actions/upload-artifact@v5
+        with: { name: PartsProof, path: out, if-no-files-found: error }
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: PartsProof, path: out }
+      - name: Read this computer's parts, as administrator
+        shell: cmd
+        run: out\Tests.exe real
+      - name: Read this computer's parts, as a normal user
+        if: success() || failure()
+        shell: powershell
+        run: |
+          $d = 'C:\Users\Public\pp'; $null = mkdir $d -Force; copy out\Tests.exe $d
+          Set-Content "$d\go.cmd" "`"$d\Tests.exe`" real > `"$d\log.txt`" 2>&1`r`necho exit %errorlevel% >> `"$d\log.txt`""
+          icacls $d /grant 'Everyone:(OI)(CI)F' | Out-Null
+          runas /trustlevel:0x20000 "$d\go.cmd"
+          foreach ($i in 1..120) { if ((Test-Path "$d\log.txt") -and (Select-String -Quiet '^exit ' "$d\log.txt")) { break }; Start-Sleep 1 }
+          Get-Content "$d\log.txt"
+          if (-not (Select-String -Quiet '^exit 0' "$d\log.txt")) { exit 1 }
+      - name: Install, use, and remove
+        if: success() || failure()
+        shell: powershell
+        run: tests\sandbox.ps1 -Setup out\PartsProof-Setup.exe -Portable out\PartsProof.exe
+      - name: Scan with Microsoft Defender
+        if: matrix.os == 'windows-11-arm'
+        shell: powershell
+        run: |
+          foreach ($f in 'PartsProof-Setup.exe', 'PartsProof.exe') {
+            & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -DisableRemediation -File (Resolve-Path "out\$f").Path
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: "screenshots-${{ matrix.os }}", path: shots }
+  publish:
+    # Runs once for each new version, after everything above passed.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: try
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: PartsProof, path: out }
+      - run: |
+          version=$(sed -n 's/^AppVersion=//p' installer/PartsProof.iss | tr -d '\r')
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already published"; exit 0; fi
+          {
+            echo "Did your repair shop change your PC parts? Find out. **Ready to use, plug and play.**"
+            echo
+            echo "| Download | Best for |"
+            echo "| --- | --- |"
+            echo "| **PartsProof-Setup.exe** | Most people. Installs in a few clicks. |"
+            echo "| **PartsProof.exe** | Running from a USB stick, with nothing to install. |"
+            echo
+            echo "Windows may say it doesn't recognize the program. The [guide](https://github.com/$GITHUB_REPOSITORY#questions-people-ask) explains why and what to do."
+            echo
+            echo "## What's new"
+            awk '/^## \[PartsProof\]/{n++; next} n==1' docs/product/changelog.md | sed 's/^###/####/'
+            echo "## Good to know"
+            echo "Tested on virtual Windows computers, including Windows 11. Not yet tried on a real laptop, so check that your saved list looks right before the repair."
+            echo
+            echo "<details><summary>File checksums (SHA-256)</summary>"
+            echo
+            echo '```'
+            (cd out && sha256sum PartsProof-Setup.exe PartsProof.exe)
+            echo '```'
+            echo "</details>"
+          } > notes.md
+          gh release create "v$version" out/PartsProof-Setup.exe out/PartsProof.exe --target "$GITHUB_SHA" --title "PartsProof $version" --notes-file notes.md
