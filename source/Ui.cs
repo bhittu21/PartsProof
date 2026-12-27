@@ -26,6 +26,8 @@ namespace PcPartsCheck
 
         public MainForm()
         {
+            // Windows scales the window once. Everything must be in place by then, or only the text grows and gets cut off.
+            SuspendLayout();
             Text = "PartsProof 1.0.1";
             Font = new Font("Segoe UI", 10f); ForeColor = Ink; BackColor = Soft;
             AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
@@ -59,6 +61,7 @@ namespace PcPartsCheck
             head.Controls.Add(name, 0, 0); head.Controls.Add(tag, 0, 1);
             root.Controls.Add(head, 0, 0); root.Controls.Add(top, 0, 1); root.Controls.Add(banner, 0, 2); root.Controls.Add(grid, 0, 3); root.Controls.Add(bottom, 0, 4);
             Controls.Add(root);
+            ResumeLayout(false); PerformAutoScale();
 
             before.Click += (s, e) => Start(null);
             after.Click += (s, e) => { var r = records.SelectedItem as Saved; if (r != null) Start(r); };
