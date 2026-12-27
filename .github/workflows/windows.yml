@@ -32,6 +32,27 @@ jobs:
           Get-FileHash out\* | Format-List
       - uses: actions/upload-artifact@v5
         with: { name: PartsProof, path: out, if-no-files-found: error }
+  store:
+    # The Store package, checked with Microsoft's own App Certification Kit.
+    needs: build
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: PartsProof, path: out }
+      - uses: actions/upload-artifact@v5
+        with: { name: Microsoft-Store-package, path: out/PartsProof.msix, if-no-files-found: error }
+      - name: App Certification Kit
+        shell: powershell
+        run: |
+          $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
+          $msix = (Resolve-Path out\PartsProof.msix).Path; $report = Join-Path $env:TEMP 'report.xml'
+          & $kit reset
+          & $kit test -appxpackagepath $msix -reportoutputpath $report
+          [xml]$x = Get-Content $report
+          foreach ($t in $x.SelectNodes('//TEST')) { "$($t.RESULT.InnerText) | $($t.NAME) | optional $($t.OPTIONAL)"; if ($t.RESULT.InnerText -notmatch 'PASS') { $t.MESSAGES.MESSAGE | ForEach-Object { "     $($_.TEXT)" } } }
+          "OVERALL $($x.REPORT.OVERALL_RESULT)"
+          if ($x.REPORT.OVERALL_RESULT -match 'FAIL') { exit 1 }
   try:
     needs: build
     strategy:
@@ -79,7 +100,7 @@ jobs:
   publish:
     # Runs once for each new version, after everything above passed.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: try
+    needs: [try, store]
     runs-on: ubuntu-latest
     permissions:
       contents: write
