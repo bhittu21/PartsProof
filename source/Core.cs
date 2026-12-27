@@ -223,8 +223,8 @@ namespace PcPartsCheck
                 }
                 return list;
             }
-            s.BatterySource = "classic";                 // Windows 7
-            if (Query(Cim, "Win32_Battery", null).Count == 0) return list;
+            s.BatterySource = "classic";                 // Windows 7, or no battery (powercfg then makes no report)
+            if (Query(Cim, "Win32_Battery", null).Count == 0) { s.BatterySource = "none"; return list; }
             return Query(Wmi, "BatteryStaticData", null).Select(r => new Part { Name = Join(r.S("ManufactureName"), r.S("DeviceName")), Serial = r.S("SerialNumber"), Size = r.N("DesignedCapacity") > 0 ? r.N("DesignedCapacity") + " mWh" : "" });
         }
 
@@ -265,7 +265,7 @@ namespace PcPartsCheck
                     if (Expected.Contains(type) || (type == "Battery" && (old.Laptop || now.Laptop))) rows.Add(R(Status.Check, type, null, null, "Not detected in either check. Please check it by hand."));
                     continue;
                 }
-                bool otherReader = (type == "Drive" && old.DriveSource != now.DriveSource) || (type == "Battery" && old.BatterySource != now.BatterySource) || (type == "Network card" && old.NetworkSource != now.NetworkSource);
+                bool otherReader = (type == "Drive" && old.DriveSource != now.DriveSource) || (type == "Battery" && old.BatterySource != now.BatterySource && old.BatterySource != "none" && now.BatterySource != "none") || (type == "Network card" && old.NetworkSource != now.NetworkSource);
 
                 // 1. same real serial number
                 foreach (var p in b.Where(x => Hw.GoodSerial(x.Serial)).ToList())

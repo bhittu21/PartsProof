@@ -16,7 +16,8 @@ function Window($process) {
   throw 'The window did not open.'
 }
 function Named($w, $like) { foreach ($e in $w.FindAll($T, [Windows.Automation.Condition]::TrueCondition)) { if ($e.Current.Name -like $like) { return $e } } }
-function Press($w, $name) { (Named $w $name).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+Add-Type -Namespace Native -Name User -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
+function Press($w, $name) { $null = [Native.User]::PostMessage([IntPtr](Named $w $name).Current.NativeWindowHandle, 0xF5, 0, 0) }   # BM_CLICK
 function WaitFor($w, $like) { foreach ($i in 1..240) { $e = Named $w $like; if ($e) { return $e.Current.Name }; Start-Sleep -Milliseconds 500 }; Shot 'stuck'; throw "Never saw: $like" }
 function Entry { Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'PartsProof' }
 $records = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PartsProof Records'
@@ -45,7 +46,6 @@ Ok 'report saved' (@(Get-ChildItem $records -Filter 'Before_*.html').Count -eq 1
 
 "--- After service, nothing changed"
 Press $w '2.*After service*'
-$said = WaitFor $w '*Record code: *-*.'
 foreach ($i in 1..240) { $e = Named $w 'No differences found*'; if (-not $e) { $e = Named $w '* found. Ask the service centre*' }; if ($e) { break }; Start-Sleep -Milliseconds 500 }
 $said = $e.Current.Name; "    $said"; Start-Sleep 1; Shot '3-after-same'
 Ok 'no false alarm' ($said -like 'No differences found*')

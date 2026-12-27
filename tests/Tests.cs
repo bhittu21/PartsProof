@@ -74,6 +74,7 @@ static class Tests
         Swap("drive hours went down", "Drive", "Changed", () => pc[disk][0] = Disk("0025_38B1.", 10, 17));
         Swap("USB stick unplugged is ignored", "Drive", "Match", () => pc[disk].RemoveAt(1));
         Swap("battery swapped", "Battery", "Changed", () => battery = Bat("9911B"));
+        Swap("battery removed", "Battery", "Missing", () => { battery = null; pc["Win32_Battery"] = L(); });
         Swap("motherboard swapped", "Motherboard", "Changed", () => pc["Win32_BaseBoard"][0]["SerialNumber"] = "MB111222");
         Swap("motherboard serial blank after", "Motherboard", "Check", () => pc["Win32_BaseBoard"][0]["SerialNumber"] = "Default string");
         Swap("processor swapped", "Processor", "Changed", () => pc["Win32_Processor"][0]["Name"] = "Other CPU");
