@@ -1,0 +1,21 @@
+{
+  "title": "How to use PartsProof",
+  "theme": "./look.json",
+  "size": "16:9",
+  "fps": 30,
+  "language": "en",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "music": { "style": "playful", "volume": 0.4 },
+  "watermark": false,
+  "captions": "auto",
+  "camera": "still",
+  "transition": "push",
+  "defaults": "0.6",
+  "cover": "result@end",
+  "brand": { "accent": "#3D3BF3", "background": "#FFCB2E", "ink": "#1E1B4B", "font": "Nunito", "headline": "Fredoka", "logo": "assets/logo.svg" },
+  "fonts": [
+    { "family": "Fredoka", "src": "assets/fonts/fredoka.woff2", "weight": "300 700" },
+    { "family": "Nunito", "src": "assets/fonts/nunito.woff2", "weight": "200 1000" }
+  ]
+}
