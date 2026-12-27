@@ -65,11 +65,18 @@ static class Scaling
             // Labels may wrap onto more lines; buttons may not.
             int room = c.ClientSize.Width - c.Padding.Horizontal, tall = c.ClientSize.Height - c.Padding.Vertical;
             var need = c is Label ? TextRenderer.MeasureText(c.Text, c.Font, new Size(room, 10000), TextFormatFlags.WordBreak) : TextRenderer.MeasureText(c.Text, c.Font, Size.Empty, TextFormatFlags.NoPadding);
+            if (c is Button) need.Height += 6;   // Windows keeps a small edge inside a button
             var seen = form.RectangleToClient(c.Parent.RectangleToScreen(c.Bounds));
             Check(need.Height <= tall && need.Width <= room + 1 && form.ClientRectangle.Contains(seen),
                 screen + ": \"" + (c.Text.Length > 32 ? c.Text.Substring(0, 32) + "..." : c.Text) + "\" needs " + need.Width + "x" + need.Height + ", has " + room + "x" + tall);
         }
         var grid = All(form).OfType<DataGridView>().First();
+        foreach (DataGridViewRow row in grid.Rows)
+            foreach (DataGridViewCell cell in row.Cells)
+            {
+                int widest = Convert.ToString(cell.Value).Split(' ').Max(w => TextRenderer.MeasureText(w, cell.InheritedStyle.Font, Size.Empty, TextFormatFlags.NoPadding).Width), space = cell.Size.Width - cell.InheritedStyle.Padding.Horizontal;
+                if (widest > space) Check(false, screen + ": the longest word in \"" + cell.Value + "\" needs " + widest + ", has " + space);
+            }
         int least = grid.ColumnHeadersHeight + (grid.Rows.Count > 0 ? grid.Rows[0].Height : 0);
         Check(grid.Height >= least, screen + ": the table shows at least one row, needs " + least + ", has " + grid.Height);
     }
