@@ -1,17 +1,138 @@
-name: Record the how-to video
-on: { push: { branches: [claude/project-thread-fv3ebr] } }
-permissions: { contents: read }
+name: Build and test on Windows
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  record:
-    strategy: { fail-fast: false, matrix: { include: [ { os: windows-2025, ff: win64 } ] } }
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the program
+        shell: cmd
+        run: |
+          call source\build.bat
+          if not exist source\PartsProof.exe exit /b 1
+      - name: Test with made-up parts
+        shell: cmd
+        run: |
+          %WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe /nologo /main:Tests /out:Tests.exe /r:System.Management.dll source\Core.cs tests\Tests.cs || exit /b 1
+          Tests.exe
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc /Qp installer\PartsProof.iss
+          if ($LASTEXITCODE) { exit 1 }
+          store\build.ps1
+          Copy-Item source\PartsProof.exe, Tests.exe out
+          Get-FileHash out\* | Format-List
+      - uses: actions/upload-artifact@v5
+        with: { name: PartsProof, path: out, if-no-files-found: error }
+  store:
+    # The Store package, checked with Microsoft's own App Certification Kit.
+    needs: build
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: PartsProof, path: out }
+      - uses: actions/upload-artifact@v5
+        with: { name: Microsoft-Store-package, path: out/PartsProof.msix, if-no-files-found: error }
+      - name: App Certification Kit
+        shell: powershell
+        run: |
+          $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
+          $msix = (Resolve-Path out\PartsProof.msix).Path; $report = Join-Path $env:TEMP 'report.xml'
+          & $kit reset
+          & $kit test -appxpackagepath $msix -reportoutputpath $report
+          [xml]$x = Get-Content $report
+          foreach ($t in $x.SelectNodes('//TEST')) { "$($t.RESULT.InnerText) | $($t.NAME) | optional $($t.OPTIONAL)"; if ($t.RESULT.InnerText -notmatch 'PASS') { $t.MESSAGES.MESSAGE | ForEach-Object { "     $($_.TEXT)" } } }
+          "OVERALL $($x.REPORT.OVERALL_RESULT)"
+          if ($x.REPORT.OVERALL_RESULT -match 'FAIL') { exit 1 }
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - shell: powershell
+      - uses: actions/download-artifact@v5
+        with: { name: PartsProof, path: out }
+      - name: Read this computer's parts, as administrator
+        shell: cmd
+        run: out\Tests.exe real
+      - name: Read this computer's parts, as a normal user
+        if: success() || failure()
+        shell: powershell
         run: |
-          curl.exe -sSL -o C:\ff.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-${{ matrix.ff }}-gpl.zip
-          tar -xf C:\ff.zip -C C:\; $env:FF = (Get-ChildItem C:\ffmpeg-master* -Recurse -Filter ffmpeg.exe).FullName
-          .\video\record.ps1
-      - if: always()
-        shell: bash
-        run: tar cf - rec | base64 -w 4000 | sed 's/^/B64:/'
+          $d = 'C:\Users\Public\pp'; $null = mkdir $d -Force; copy out\Tests.exe $d
+          Set-Content "$d\go.cmd" "`"$d\Tests.exe`" real > `"$d\log.txt`" 2>&1`r`necho exit %errorlevel% >> `"$d\log.txt`""
+          icacls $d /grant 'Everyone:(OI)(CI)F' | Out-Null
+          runas /trustlevel:0x20000 "$d\go.cmd"
+          foreach ($i in 1..120) { if ((Test-Path "$d\log.txt") -and (Select-String -Quiet '^exit ' "$d\log.txt")) { break }; Start-Sleep 1 }
+          Get-Content "$d\log.txt"
+          if (-not (Select-String -Quiet '^exit 0' "$d\log.txt")) { exit 1 }
+      - name: Install, use, and remove
+        if: success() || failure()
+        shell: powershell
+        run: tests\sandbox.ps1 -Setup out\PartsProof-Setup.exe -Portable out\PartsProof.exe
+      - name: Install, use, and remove the Microsoft Store package
+        if: success() || failure()
+        shell: powershell
+        run: tests\store.ps1 -Package out\PartsProof.msix
+      - name: Scan with Microsoft Defender
+        if: matrix.os == 'windows-11-arm'
+        shell: powershell
+        run: |
+          foreach ($f in 'PartsProof-Setup.exe', 'PartsProof.exe') {
+            & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -DisableRemediation -File (Resolve-Path "out\$f").Path
+            if ($LASTEXITCODE) { exit 1 }
+          }
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: "screenshots-${{ matrix.os }}", path: shots }
+  publish:
+    # Runs once for each new version, after everything above passed.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [try, store]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: PartsProof, path: out }
+      - run: |
+          version=$(sed -n 's/^AppVersion=//p' installer/PartsProof.iss | tr -d '\r')
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already published"; exit 0; fi
+          {
+            echo "Did your repair shop change your PC parts? Find out. **Ready to use, plug and play.**"
+            echo
+            echo "| Download | Best for |"
+            echo "| --- | --- |"
+            echo "| **PartsProof-Setup.exe** | Most people. Installs in a few clicks. |"
+            echo "| **PartsProof.exe** | Running from a USB stick, with nothing to install. |"
+            echo
+            echo "Windows may warn you about the program or block it, because it isn't signed yet. The [guide](https://github.com/$GITHUB_REPOSITORY#windows-warned-me-or-blocked-it) explains why and what to do."
+            echo
+            echo "## What's new"
+            awk '/^## \[PartsProof\]/{n++; next} n==1' docs/product/changelog.md | sed 's/^###/####/'
+            echo "## Good to know"
+            echo "Tested on virtual Windows computers, including Windows 11. Not yet tried on a real laptop, so check that your saved list looks right before the repair."
+            echo
+            echo "<details><summary>File checksums (SHA-256)</summary>"
+            echo
+            echo '```'
+            (cd out && sha256sum PartsProof-Setup.exe PartsProof.exe)
+            echo '```'
+            echo "</details>"
+          } > notes.md
+          gh release create "v$version" out/PartsProof-Setup.exe out/PartsProof.exe --target "$GITHUB_SHA" --title "PartsProof $version" --notes-file notes.md
