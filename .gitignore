@@ -2,3 +2,5 @@
 PartsProof Records/
 *.pcparts
 source/PartsProof.exe
+out/
+shots/

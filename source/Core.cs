@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Management;
@@ -17,9 +18,9 @@ using System.Xml.Serialization;
 [assembly: AssemblyTitle("PartsProof")]
 [assembly: AssemblyProduct("PartsProof")]
 [assembly: AssemblyDescription("Did your repair shop change your PC parts? Find out.")]
-[assembly: AssemblyVersion("0.9.0.0")]
-[assembly: AssemblyFileVersion("0.9.0.0")]
-[assembly: AssemblyInformationalVersion("0.9 beta")]
+[assembly: AssemblyVersion("0.9.1.0")]
+[assembly: AssemblyFileVersion("0.9.1.0")]
+[assembly: AssemblyInformationalVersion("0.9.1 beta")]
 
 namespace PcPartsCheck
 {
@@ -41,7 +42,7 @@ namespace PcPartsCheck
 
     public class Snapshot
     {
-        public string AppVersion = "0.9", Date = "", Job = "", Computer = "", Model = "", SystemSerial = "", Windows = "";
+        public string AppVersion = "0.9.1", Date = "", Job = "", Computer = "", Model = "", SystemSerial = "", Windows = "";
         public string DriveSource = "", BatterySource = "", NetworkSource = "";
         public bool Laptop;
         public List<Part> Parts = new List<Part>();
@@ -148,7 +149,7 @@ namespace PcPartsCheck
 
         public static Snapshot Take(string job, Action<string> progress)
         {
-            var s = new Snapshot { Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Job = Clean(job), Computer = Environment.MachineName };
+            var s = new Snapshot { Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), Job = Clean(job), Computer = Environment.MachineName };
             Action<string> say = progress ?? (x => { });
             say("Reading the motherboard and processor...");
             try { s.Laptop = Query(Cim, "Win32_ComputerSystem", null)[0].N("PCSystemType") == 2; } catch { }
@@ -360,17 +361,40 @@ namespace PcPartsCheck
 
     public static class Store
     {
-        public static string Folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "PartsProof Records");
+        public const string FolderName = "PartsProof Records";
+        static readonly string Here = AppDomain.CurrentDomain.BaseDirectory;
+        static readonly string Documents = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), FolderName);
+        public static string Folder = FolderFor(Here);
         static readonly XmlSerializer Ser = new XmlSerializer(typeof(Snapshot));
 
-        /// Beside the program (so a USB stick carries it); in Documents when that place is read-only.
+        /// Beside the program, so a USB stick carries the records. In Documents when the program is installed
+        /// (uninstalling must not take the records away) or opened from inside a zip (Windows clears that place).
+        public static string FolderFor(string programFolder)
+        {
+            bool installed = File.Exists(Path.Combine(programFolder, "unins000.exe"));
+            bool temporary = programFolder.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase);
+            return installed || temporary ? Documents : Path.Combine(programFolder, FolderName);
+        }
         public static void Prepare()
         {
             try { Directory.CreateDirectory(Folder); string t = Path.Combine(Folder, "write.tmp"); File.WriteAllText(t, ""); File.Delete(t); }
-            catch { Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PartsProof Records"); Directory.CreateDirectory(Folder); }
+            catch { Folder = Documents; Directory.CreateDirectory(Folder); }   // a read-only place
+        }
+        public static List<DriveInfo> Sticks()
+        {
+            return DriveInfo.GetDrives().Where(d => { try { return d.DriveType == DriveType.Removable && d.IsReady; } catch { return false; } }).ToList();
+        }
+        public static bool OnStick() { return Sticks().Any(d => Here.StartsWith(d.Name, StringComparison.OrdinalIgnoreCase)); }
+        /// Copies the program and every saved record, so the comparison still works if the drive is replaced.
+        public static void CopyTo(string root, string program)
+        {
+            string to = Path.Combine(root, FolderName);
+            Directory.CreateDirectory(to);
+            File.Copy(program, Path.Combine(root, "PartsProof.exe"), true);
+            foreach (string f in Directory.GetFiles(Folder)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
         }
         public static string Code(byte[] b) { using (var h = SHA256.Create()) { string s = BitConverter.ToString(h.ComputeHash(b)).Replace("-", ""); return s.Substring(0, 4) + "-" + s.Substring(4, 4); } }
-        static string Name(string kind, Snapshot s) { return Path.Combine(Folder, kind + "_" + Regex.Replace(s.Computer, @"[^\w-]", "_") + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss")); }
+        static string Name(string kind, Snapshot s) { return Path.Combine(Folder, kind + "_" + Regex.Replace(s.Computer, @"[^\w-]", "_") + "_" + DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)); }
 
         public static Saved SaveBefore(Snapshot s)
         {
@@ -392,7 +416,15 @@ namespace PcPartsCheck
         public static List<Saved> All()
         {
             var l = new List<Saved>();
-            foreach (string f in Directory.GetFiles(Folder, "Before_*.pcparts")) try { l.Add(Load(f)); } catch { }
+            var folders = new List<string> { Folder };
+            folders.AddRange(Sticks().Select(d => Path.Combine(d.Name, FolderName)));
+            foreach (string folder in folders.Distinct(StringComparer.OrdinalIgnoreCase))
+                try
+                {
+                    foreach (string f in Directory.GetFiles(folder, "Before_*.pcparts"))
+                        try { var r = Load(f); if (!l.Any(x => x.Code == r.Code)) l.Add(r); } catch { }
+                }
+                catch { }       // no records there
             string me = Environment.MachineName;
             return l.OrderByDescending(x => x.Snap.Computer == me).ThenByDescending(x => x.Snap.Date).ToList();
         }
