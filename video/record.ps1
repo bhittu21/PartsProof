@@ -27,8 +27,8 @@ function Win($like) { foreach ($i in 1..60) { foreach ($e in $A::RootElement.Fin
 function Named($w, $like) { foreach ($i in 1..80) { foreach ($e in $w.FindAll($T, $any)) { if ($e.Current.Name -like $like -and -not $e.Current.IsOffscreen) { return $e } }; Start-Sleep -Milliseconds 250 }; throw "never saw $like" }
 $script:t0 = $null; $script:log = New-Object Collections.ArrayList; $script:x = 1700; $script:y = 900
 function Mark($n, $r) { $o = @{ take = $script:take; name = $n; t = [math]::Round(([DateTime]::UtcNow - $script:t0).TotalSeconds, 2) }; if ($r) { $o.box = @([int]$r.X, [int]$r.Y, [int]$r.Width, [int]$r.Height) }; $null = $script:log.Add($o) }
-function Move($tx, $ty) { $sx = $script:x; $sy = $script:y; foreach ($i in 1..40) { $p = $i / 40; $k = $p * $p * (3 - 2 * $p); $null = [N]::SetCursorPos([int]($sx + ($tx - $sx) * $k), [int]($sy + ($ty - $sy) * $k)); Start-Sleep -Milliseconds 15 }; $script:x = $tx; $script:y = $ty }
-function Click($n, $r) { Move ([int]($r.X + $r.Width * .55)) ([int]($r.Y + $r.Height * .6)); Start-Sleep -Milliseconds 350; Mark $n $r; [N]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 90; [N]::mouse_event(4, 0, 0, 0, 0) }
+function Glide($tx, $ty) { $sx = $script:x; $sy = $script:y; foreach ($i in 1..40) { $p = $i / 40; $k = $p * $p * (3 - 2 * $p); $null = [N]::SetCursorPos([int]($sx + ($tx - $sx) * $k), [int]($sy + ($ty - $sy) * $k)); Start-Sleep -Milliseconds 15 }; $script:x = $tx; $script:y = $ty }
+function Click($n, $r) { Glide ([int]($r.X + $r.Width * .55)) ([int]($r.Y + $r.Height * .6)); Start-Sleep -Milliseconds 350; Mark $n $r; [N]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 90; [N]::mouse_event(4, 0, 0, 0, 0) }
 function Take($name, [scriptblock]$do) {
   $script:take = $name
   $i = New-Object Diagnostics.ProcessStartInfo "$env:FF", "-hide_banner -loglevel warning -y -f gdigrab -framerate 30 -draw_mouse 1 -i desktop -c:v libx264 -preset ultrafast -crf 6 -pix_fmt yuv420p `"$out\$name.raw.mkv`""
@@ -70,7 +70,7 @@ Take 'before' {
   $e = Named $w 'Customer or job name*'; $r = $e.Current.BoundingRectangle; $r.Y += $r.Height + 12
   Click 'name' $r; Start-Sleep -Milliseconds 300; foreach ($c in 'My laptop'.ToCharArray()) { [Windows.Forms.SendKeys]::SendWait([string]$c); Start-Sleep -Milliseconds 70 }
   Click 'one' (Named $w '1.*Before*').Current.BoundingRectangle
-  Mark 'saved' (Named $w 'Saved. Record code*').Current.BoundingRectangle; Start-Sleep 1; Move 1500 950; Start-Sleep 3
+  Mark 'saved' (Named $w 'Saved. Record code*').Current.BoundingRectangle; Start-Sleep 1; Glide 1500 950; Start-Sleep 3
   Click 'copy' (Named $w 'Copy to USB*').Current.BoundingRectangle
   $y = $null; foreach ($i in 1..40) { foreach ($d in $A::RootElement.FindAll($T, (New-Object Windows.Automation.PropertyCondition $A::NameProperty, 'Yes'))) { $y = $d }; if ($y) { break }; Start-Sleep -Milliseconds 200 }
   Start-Sleep 1; Click 'yes' $y.Current.BoundingRectangle
@@ -86,7 +86,7 @@ Take 'after' {
   Click 'two' (Named $w '2.*After*').Current.BoundingRectangle
   Mark 'result' (Named $w '* found. Ask*').Current.BoundingRectangle
   foreach ($c in 'Missing','Changed','Check by hand','Same model','Match') { foreach ($e in $w.FindAll($T, $any)) { $v = $null; if ($e.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$v) -and $v.Current.Value -eq $c) { Mark $c $e.Current.BoundingRectangle; break } } }
-  Start-Sleep 1; Move 1560 1000; Start-Sleep 3
-  Move 1300 760; Start-Sleep 1; Mark 'scroll'; foreach ($i in 1..8) { [N]::mouse_event(0x800, 0, 0, -120, 0); Start-Sleep -Milliseconds 180 }; Start-Sleep 2
+  Start-Sleep 1; Glide 1560 1000; Start-Sleep 3
+  Glide 1300 760; Start-Sleep 1; Mark 'scroll'; foreach ($i in 1..8) { [N]::mouse_event(0x800, 0, 0, -120, 0); Start-Sleep -Milliseconds 180 }; Start-Sleep 2
 }
 ConvertTo-Json $script:log -Depth 4 | Set-Content "$out\log.json" -Encoding ascii

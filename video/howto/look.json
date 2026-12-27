@@ -1,4 +1,0 @@
-{ "extends": "clean", "name": "partsproof", "bg": "#FFCB2E", "ink": "#1E1B4B", "muted": "#1E1B4B", "surface": "#ffffff", "accent": "blue",
-  "colors": { "blue": "#3D3BF3", "red": "#C4183A", "pink": "#FF9CC6", "green": "#7CF0B4", "yellow": "#FFCB2E" },
-  "background": "plain", "transition": "push", "radius": 32,
-  "fonts": { "display": { "family": "Fredoka", "weight": 700 }, "body": { "family": "Nunito", "weight": 700 } } }

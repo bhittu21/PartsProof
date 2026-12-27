@@ -15,14 +15,3 @@ jobs:
       - if: always()
         shell: bash
         run: tar cf - rec | base64 -w 4000 | sed 's/^/B64:/'
-  voice:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
-      - run: |
-          npx --yes explainroo@0.6.2 doctor --fetch | tail -20
-          npx --yes explainroo@0.6.2 voice video/howto
-      - if: always()
-        run: tar czf - -C video/howto build | base64 -w 4000 | sed 's/^/B64:/'
