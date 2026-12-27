@@ -20,11 +20,13 @@ $null = [N]::SetProcessDPIAware(); "resolution: $([N]::Res(1920,1080))"; Start-S
 "screen $([Windows.Forms.Screen]::PrimaryScreen.Bounds)"
 # plain desktop
 $null = [N]::SystemParametersInfo(20, 0, '', 3); $null = [N]::SetSysColors(1, @(1), @(0xF6B27C))
+Remove-Item C:\Users\Public\Desktop\*.lnk, "$([Environment]::GetFolderPath('Desktop'))\*.lnk" -ErrorAction SilentlyContinue
 $sh = New-Object -ComObject Shell.Application; $sh.MinimizeAll(); Start-Sleep 1
 
 $A = [Windows.Automation.AutomationElement]; $T = [Windows.Automation.TreeScope]::Descendants; $any = [Windows.Automation.Condition]::TrueCondition
 function Win($like) { foreach ($i in 1..60) { foreach ($e in $A::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $any)) { if ($e.Current.Name -like $like) { return $e } }; Start-Sleep -Milliseconds 300 }; throw "no window $like" }
 function Named($w, $like) { foreach ($i in 1..80) { foreach ($e in $w.FindAll($T, $any)) { if ($e.Current.Name -like $like -and -not $e.Current.IsOffscreen) { return $e } }; Start-Sleep -Milliseconds 250 }; throw "never saw $like" }
+foreach ($e in $A::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $any)) { if ($e.Current.Name -eq 'System Properties') { $e.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } }
 $script:t0 = $null; $script:log = New-Object Collections.ArrayList; $script:x = 1700; $script:y = 900
 function Mark($n, $r) { $o = @{ take = $script:take; name = $n; t = [math]::Round(([DateTime]::UtcNow - $script:t0).TotalSeconds, 2) }; if ($r) { $o.box = @([int]$r.X, [int]$r.Y, [int]$r.Width, [int]$r.Height) }; $null = $script:log.Add($o) }
 function Glide($tx, $ty) { $sx = $script:x; $sy = $script:y; foreach ($i in 1..40) { $p = $i / 40; $k = $p * $p * (3 - 2 * $p); $null = [N]::SetCursorPos([int]($sx + ($tx - $sx) * $k), [int]($sy + ($ty - $sy) * $k)); Start-Sleep -Milliseconds 15 }; $script:x = $tx; $script:y = $ty }
@@ -35,7 +37,7 @@ function Take($name, [scriptblock]$do) {
   $i.UseShellExecute = $false; $i.RedirectStandardInput = $true; $p = [Diagnostics.Process]::Start($i)
   foreach ($k in 1..100) { if ((Test-Path "$out\$name.raw.mkv") -and (Get-Item "$out\$name.raw.mkv").Length -gt 0) { break }; Start-Sleep -Milliseconds 50 }
   $script:t0 = [DateTime]::UtcNow; Start-Sleep 1
-  try { & $do; Start-Sleep 2 } finally { $p.StandardInput.Write('q'); $p.StandardInput.Close(); $p.WaitForExit() }
+  try { & $do; Start-Sleep 2 } catch { "PROBLEM in $name $_ line $($_.InvocationInfo.ScriptLineNumber)" } finally { $p.StandardInput.Write('q'); $p.StandardInput.Close(); $p.WaitForExit() }
   & $env:FF -hide_banner -loglevel error -y -i "$out\$name.raw.mkv" -r 30 -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart "$out\$name.mp4"; Remove-Item "$out\$name.raw.mkv"
   "$name $((Get-Item "$out\$name.mp4").Length)"
 }
@@ -59,8 +61,8 @@ if ($LASTEXITCODE) { exit 1 }
 Invoke-WebRequest https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe -OutFile C:\PartsProof-Setup.exe
 Take 'install' {
   $null = Start-Process C:\PartsProof-Setup.exe; $w = Win '*Setup*PartsProof*'; Mark 'open' $w.Current.BoundingRectangle; Start-Sleep 1
-  $b = Named $w '*Install'; Click 'install' $b.Current.BoundingRectangle; Start-Sleep 1
-  $b = Named $w '*Finish'; Mark 'done' $w.Current.BoundingRectangle; Start-Sleep 1; Click 'finish' $b.Current.BoundingRectangle; Start-Sleep 3
+  $b = Named $w 'Install'; Click 'install' $b.Current.BoundingRectangle; Start-Sleep 1
+  $b = Named $w 'Finish'; Mark 'done' $w.Current.BoundingRectangle; Start-Sleep 1; Click 'finish' $b.Current.BoundingRectangle; Start-Sleep 3
 }
 Get-Process PartsProof -ErrorAction SilentlyContinue | ForEach-Object { $null = $_.CloseMainWindow() }; Start-Sleep 2
 
