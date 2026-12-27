@@ -9,7 +9,7 @@ Add-Type -Namespace Native -Name User -MemberDefinition '[DllImport("user32.dll"
 
 $id = Get-Content "$PSScriptRoot\..\store\identity.json" -Raw | ConvertFrom-Json
 $cert = New-SelfSignedCertificate -Type Custom -Subject $id.publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
-$cer = Join-Path $env:TEMP 'partsproof-test.cer'; $null = Export-Certificate $cert -FilePath $cer
+$cer = Join-Path $env:TEMP 'partsproof-test.cer'; $null = Export-Certificate -Cert $cert -FilePath $cer
 $null = Import-Certificate $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
 $tool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
 & $tool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $Package
