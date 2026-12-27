@@ -7,6 +7,7 @@
 - Compares serial numbers of: RAM, drives, battery, motherboard, network card, and laptop screens that report one.
 - Compares the model only of: processor, graphics and laptop camera.
 - Limits: it must be run before the repair. It shows what changed, not who changed it or why.
+- Installing: the program is not code-signed yet, so Windows may warn about it or block it. Help: https://bhittu21.github.io/PartsProof/#windows-warning
 - Privacy: lists are saved as files on the user's computer. Nothing is sent over the internet.
 - Price and license: free, MIT License.
 

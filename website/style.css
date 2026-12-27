@@ -46,6 +46,7 @@ code,.sn{font-family:Consolas,"Cascadia Mono",Menlo,monospace}
 .hero :focus-visible{outline-color:var(--sun)}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
 .hero .small{font-size:17px;margin-top:20px}
+.box .small,.last .small{font-size:17px;margin-top:18px}
 .phone{display:none}
 .is-phone .phone{display:block}
 .pal{position:relative;max-width:430px;width:100%;margin:0 auto}
@@ -126,7 +127,8 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-size:30px;line-height:.85;flex:none}
 details[open] summary::after{content:"\2013"}
 details>div{padding:0 24px 22px;max-width:46em}
-details p+p{margin-top:10px}
+details :is(p,ul)+:is(p,ul){margin-top:10px}
+details li+li{margin-top:8px}
 
 .last{background:var(--mint);border-radius:48px;padding:clamp(32px,6vw,72px);text-align:center;box-shadow:var(--clay)}
 .last .cta{justify-content:center}
