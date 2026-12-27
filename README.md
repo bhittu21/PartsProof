@@ -1,32 +1,44 @@
-![PartsProof. Did your repair shop change your PC parts? Find out.](docs/images/hero.png)
+<div align="center">
 
 # PartsProof
+
+<!-- how-to video -->
+<a href="docs/video/partsproof-how-to.mp4"><img src="docs/images/video-preview.webp" width="820" alt="Short preview of the how-to video: save your parts list before a repair, then see what changed after it. Click to watch the full video."></a>
+<!-- /how-to video -->
+
+### Did your repair shop change your PC parts? Find out.
+
+PartsProof is a free Windows program. It lists the parts inside your computer **before** a repair,<br>checks them again **after**, and tells you what is missing or different.
+
+<a href="https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe"><img src="docs/images/download.png" height="56" alt="Download PartsProof for Windows"></a>
+
+[Run it from a USB stick](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe) &nbsp;·&nbsp; [Website](https://bhittu21.github.io/PartsProof/) &nbsp;·&nbsp; [How to use it](#how-to-use-it) &nbsp;·&nbsp; [Questions](#questions-people-ask) &nbsp;·&nbsp; [Get help](#get-help)
 
 [![Latest release](https://img.shields.io/github/v/release/bhittu21/PartsProof?label=release&color=3A47E8)](https://github.com/bhittu21/PartsProof/releases/latest)
 [![Tested on Windows](https://github.com/bhittu21/PartsProof/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/bhittu21/PartsProof/actions/workflows/windows.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-08683F)](LICENSE)
 
-**Ready to use. Plug and play.** PartsProof is a free Windows program that makes a list of the parts inside your computer **before** a repair, then checks them again **after**. If a part is missing or different, it tells you.
+</div>
 
-### [⬇️ Download PartsProof for Windows](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe)
+## Why use it
 
-See pictures and guides on the [PartsProof website](https://bhittu21.github.io/PartsProof/).
-
-- 🔌 **Plug and play.** Install it in a few clicks, or [run it straight from a USB stick](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe).
-- 🔒 **Private.** It sends nothing over the internet.
-- 🙌 **Made for everyone.** No tech skills or administrator password needed to install.
-- 🧹 **Easy to remove.** Uninstall it like any other program.
-
-> [!NOTE]
-> **Windows may warn you about PartsProof, or block it.** It's new, and it isn't signed with a security certificate yet. [See what to do](#windows-warned-me-or-blocked-it).
-
-## How it works
+| | |
+| --- | --- |
+| **Ready to use** | Install it in a few clicks, or run it straight from a USB stick. No account and no administrator password. |
+| **Plain answers** | Each part is marked as the same, changed, missing, or one to check yourself. |
+| **Private** | Your lists stay on your computer and your USB stick. PartsProof sends nothing over the internet. |
+| **Free and open** | Anyone can use it, read the code and share it. |
 
 ![Three steps. 1, before: PartsProof writes down your parts. 2, repair: the shop does its work. 3, after: PartsProof looks again and compares.](docs/images/steps.png)
 
-## 📦 Install it
+## Install it
 
-![1, download: get the setup file. 2, open it: double-click it, then press Install. 3, done: look for PartsProof on your desktop.](docs/images/install.png)
+1. [Download the setup file](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe).
+2. Open it and press **Install**.
+3. Open **PartsProof** from your desktop.
+
+> [!NOTE]
+> **Windows may warn you about PartsProof, or block it.** It's new, and it isn't signed with a security certificate yet. The next part says what to do.
 
 ### Windows warned me or blocked it
 
@@ -38,35 +50,35 @@ Windows is careful with new programs from makers it doesn't know yet. What to do
 | **Smart App Control** blocked it | Windows has no "allow" button for one program, so PartsProof can't run on that computer yet. Please don't turn off your protection just for PartsProof. |
 | A **virus or threat** was found | Don't run it. [Send us a picture of the message](https://github.com/bhittu21/PartsProof/issues/new) so we can check it. |
 
-## 🟢 Before you go to the shop
+## How to use it
+
+### 1. Before the repair
 
 You need a USB stick and your phone.
 
-1. **Open PartsProof** from your desktop.
-2. Press **1. Before service: save parts** and wait for the list.
-3. **Take a photo of the record code.** It looks like `C5B2-1F77`.
-4. If a part has a yellow note, **take a photo of that part** or its sticker too. Don't open the computer if you're not sure how. Ask the shop to show you the part instead.
-5. Plug in the USB stick and press **Copy to USB stick**. **Keep the stick at home.** If the shop replaces your drive, the list on the computer goes with it, but your stick still has a copy.
+1. Open PartsProof and press **1. Before service: save parts**. Wait for the list.
+2. **Take a photo of the record code.** It looks like `C5B2-1F77`.
+3. If a part has a yellow note, take a photo of that part or its sticker too. Don't open the computer if you're not sure how. Ask the shop to show you the part instead.
+4. Plug in the USB stick and press **Copy to USB stick**. **Keep the stick at home.** If the shop replaces your drive, the list on the computer goes with it, but your stick still has a copy.
 
-![The PartsProof window after step 1, with a list of parts and a record code to photograph](docs/images/window-before.png)
+<div align="center"><img src="docs/images/window-before.png" width="760" alt="The PartsProof window after step 1, with a list of parts and a record code to photograph"></div>
 
-## 🔧 While it's being repaired
+### 2. During the repair
 
 Ask the shop to write every part it replaces on the bill, and to give you the old parts back.
 
-## 🔍 When you get it back
+### 3. After the repair
 
-1. Plug in the **USB stick** and open PartsProof. If it's gone from the computer, open the copy on the stick.
+1. Plug in the USB stick and open PartsProof. If it's gone from the computer, open the copy on the stick.
 2. Under **Compare with this saved record**, choose the list you saved before.
 3. Press **2. After service: compare**.
 4. Check that the **record code matches your photo**. If it doesn't, the saved list was changed or you picked a different one.
-5. Look at the colors.
 
-![The PartsProof window after step 2, with one part missing, one changed and one to check by hand](docs/images/window-after.png)
+<div align="center"><img src="docs/images/window-after.png" width="760" alt="The PartsProof window after step 2, with one part missing, one changed and one to check by hand"></div>
 
-*Both window pictures use made-up parts. The window may look a little different on your computer.*
+*The video and both window pictures use made-up parts.*
 
-## What do the colors mean?
+## What the results mean
 
 ![Red: missing, changed or new, ask the shop. Yellow: not sure, check it yourself. Green: same serial number as before. Grey: same model, no serial number to compare.](docs/images/colors.png)
 
@@ -74,29 +86,22 @@ A **serial number** is like a name tag for one single part. Two parts can be the
 
 **Red doesn't always mean cheating.** The shop may have replaced a broken part for you. Look at the bill, then ask politely.
 
-## Now check these yourself
+### Check these yourself
 
 No software can check everything, so these are your job:
 
 ![Eight things to check by hand: charger, screen, keyboard, sound and camera, ports, fan, Wi-Fi and screws](docs/images/byhand.png)
 
-## 🧹 Remove it
+## Will it work on my computer?
 
-1. Open the Windows **Start** menu and type **Add or remove programs**. Open it.
-2. Find **PartsProof** and choose **Uninstall**.
-3. PartsProof asks if you also want to delete your saved lists. **Choose No if your computer still needs its "after" check.**
-
-If you copied PartsProof to a USB stick, delete **PartsProof.exe** and the **PartsProof Records** folder from the stick too.
-
-## 💻 Will it work on my computer?
-
-| | |
+| Your computer | Does it work? |
 | --- | --- |
 | **Windows 11** | Yes. Tested. |
 | **Windows 10, 8 and 7** | Made for these, but not tested on them yet. Windows 7 may need a free Microsoft add-on called .NET Framework 4. |
 | **Mac, phone or tablet** | No. |
 
-**Good to know:** every version is tested on virtual Windows computers, which don't have a real battery, screen or RAM sticks. It hasn't been tried on a real laptop yet. So when you save your list, check that the parts look right before you go to the shop. PartsProof can't catch every swap, so use it together with your photos and the bill.
+> [!IMPORTANT]
+> **Check that your saved list looks right before you go to the shop.** Every version is tested on virtual Windows computers, which don't have a real battery, screen or RAM sticks. It hasn't been tried on a real laptop yet. PartsProof can't catch every swap, so use it together with your photos and the bill.
 
 ## Questions people ask
 
@@ -134,10 +139,21 @@ Press **Open records folder** in PartsProof. If you installed it, your lists are
 <summary><b>Is my information private?</b></summary>
 <br>
 
-Yes. Your lists are saved only as files on your computer, and on your USB stick if you copy them there. They include your computer's name and serial numbers, so don't post them online.
+Yes. Your lists are saved only as files on your computer, and on your USB stick if you copy them there. They include your computer's name and serial numbers, so don't post them online. Read the [privacy policy](PRIVACY.md).
 </details>
 
-## Found a problem?
+<details>
+<summary><b>How do I remove it?</b></summary>
+<br>
+
+1. Open the Windows **Start** menu and type **Add or remove programs**. Open it.
+2. Find **PartsProof** and choose **Uninstall**.
+3. PartsProof asks if you also want to delete your saved lists. **Choose No if your computer still needs its "after" check.**
+
+If you copied PartsProof to a USB stick, delete **PartsProof.exe** and the **PartsProof Records** folder from the stick too.
+</details>
+
+## Get help
 
 [Tell us here](https://github.com/bhittu21/PartsProof/issues/new). Say what happened and which Windows you have. You need a free GitHub account. If you add a picture, hide your serial numbers first.
 
@@ -146,6 +162,8 @@ Yes. Your lists are saved only as files on your computer, and on your USB stick 
 The code is in [`source`](source), the tests are in [`tests`](tests) and the setup program is in [`installer`](installer). [`AGENTS.md`](AGENTS.md) explains how to build and test. Every change is built and tried on Windows [automatically](https://github.com/bhittu21/PartsProof/actions).
 
 The `.claude` and `tools` folders are helpers for AI coding agents from [agent-ready-repo](https://github.com/eugenelim/agent-ready-repo), used under its MIT license.
+
+See [what changed in each version](docs/product/changelog.md).
 
 ## License
 
