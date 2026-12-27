@@ -18,9 +18,9 @@ using System.Xml.Serialization;
 [assembly: AssemblyTitle("PartsProof")]
 [assembly: AssemblyProduct("PartsProof")]
 [assembly: AssemblyDescription("Did your repair shop change your PC parts? Find out.")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyInformationalVersion("1.0.2")]
 
 namespace PcPartsCheck
 {
@@ -42,7 +42,7 @@ namespace PcPartsCheck
 
     public class Snapshot
     {
-        public string AppVersion = "1.0.1", Date = "", Job = "", Computer = "", Model = "", SystemSerial = "", Windows = "";
+        public string AppVersion = "1.0.2", Date = "", Job = "", Computer = "", Model = "", SystemSerial = "", Windows = "";
         public string DriveSource = "", BatterySource = "", NetworkSource = "";
         public bool Laptop;
         public List<Part> Parts = new List<Part>();

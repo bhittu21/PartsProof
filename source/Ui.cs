@@ -28,7 +28,7 @@ namespace PcPartsCheck
         {
             // Windows scales the window once. Everything must be in place by then, or only the text grows and gets cut off.
             SuspendLayout();
-            Text = "PartsProof 1.0.1";
+            Text = "PartsProof 1.0.2";
             Font = new Font("Segoe UI", 10f); ForeColor = Ink; BackColor = Soft;
             AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(980, 700); MinimumSize = new Size(820, 600); StartPosition = FormStartPosition.CenterScreen;

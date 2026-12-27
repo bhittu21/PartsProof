@@ -10,6 +10,12 @@ when that matches its release model.
 > same change that bumps a released artifact's version. Keep released entries
 > newest-first and write them for users rather than contributors.
 
+## [PartsProof][1.0.2] — 2026-12-27
+
+### Fixed
+
+- With Windows text set to 150% or larger, the words on the two blue buttons and in the results table were cut off. The whole window now grows with the text.
+
 ## [PartsProof][1.0.1] — 2026-12-27
 
 ### Changed

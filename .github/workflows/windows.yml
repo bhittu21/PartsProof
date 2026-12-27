@@ -61,11 +61,6 @@ jobs:
       - name: Open the program at each text size
         shell: powershell
         run: tests\scaling.ps1
-      - name: TEMP pictures
-        if: always()
-        shell: powershell
-        run: |
-          foreach ($f in dir shots\*.png) { $b=[Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)); for($i=0;$i -lt $b.Length;$i+=4000){ "IMG $($f.BaseName) " + $b.Substring($i,[Math]::Min(4000,$b.Length-$i)) } }
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: screenshots-scaling, path: shots }
