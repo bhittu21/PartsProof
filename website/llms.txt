@@ -1,0 +1,20 @@
+# PartsProof
+
+> PartsProof is a free, open-source Windows program that lists the parts in a PC or laptop before a repair, checks them again after, and shows which parts are missing or different.
+
+- Runs on: made for Windows 7, 8, 10 and 11. Not for Mac, phones or tablets.
+- Tested on: virtual computers with Windows 11, Windows Server 2022 and Windows Server 2025. Not yet tested on a physical laptop.
+- Compares serial numbers of: RAM, drives, battery, motherboard, network card, and laptop screens that report one.
+- Compares the model only of: processor, graphics and laptop camera.
+- Limits: it must be run before the repair. It shows what changed, not who changed it or why.
+- Installing: the program is not code-signed yet, so Windows may warn about it or block it. Help: https://bhittu21.github.io/PartsProof/#windows-warning
+- Privacy: lists are saved as files on the user's computer. Nothing is sent over the internet.
+- Price and license: free, MIT License.
+
+## Pages
+
+- [Home and download](https://bhittu21.github.io/PartsProof/): what it does, how to use it, questions and answers
+- [How to check if a repair shop changed your laptop parts](https://bhittu21.github.io/PartsProof/check-if-repair-shop-changed-parts/): what to record, compare and ask
+- [How to find the serial numbers of your PC parts in Windows](https://bhittu21.github.io/PartsProof/find-pc-part-serial-numbers/): PowerShell commands for each part
+- [Laptop repair checklist](https://bhittu21.github.io/PartsProof/laptop-repair-checklist/): before, during and after service
+- [Source code](https://github.com/bhittu21/PartsProof)
