@@ -42,11 +42,6 @@ jobs:
         with: { name: PartsProof, path: out }
       - uses: actions/upload-artifact@v5
         with: { name: Microsoft-Store-package, path: out/PartsProof.msix, if-no-files-found: error }
-      - name: TEMP print the package
-        shell: powershell
-        run: |
-          "MSIXSHA " + (Get-FileHash out\PartsProof.msix -Algorithm SHA256).Hash
-          $b=[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path out\PartsProof.msix))); for($i=0;$i -lt $b.Length;$i+=4000){ "MSIXB64 " + $b.Substring($i,[Math]::Min(4000,$b.Length-$i)) }
       - name: App Certification Kit
         shell: powershell
         run: |
