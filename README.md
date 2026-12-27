@@ -10,6 +10,8 @@
 
 ### [⬇️ Download PartsProof for Windows](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe)
 
+See pictures and guides on the [PartsProof website](https://bhittu21.github.io/PartsProof/).
+
 - 🔌 **Plug and play.** Install it in a few clicks, or [run it straight from a USB stick](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe).
 - 🔒 **Private.** It sends nothing over the internet.
 - 🙌 **Made for everyone.** No tech skills or administrator password needed to install.
