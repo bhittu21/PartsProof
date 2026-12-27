@@ -9,10 +9,12 @@ jobs:
   build:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the program
         shell: cmd
-        run: call source\build.bat && if not exist source\PartsProof.exe exit /b 1
+        run: |
+          call source\build.bat
+          if not exist source\PartsProof.exe exit /b 1
       - name: Test with made-up parts
         shell: cmd
         run: |
@@ -27,7 +29,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           Copy-Item source\PartsProof.exe, Tests.exe out
           Get-FileHash out\* | Format-List
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with: { name: PartsProof, path: out, if-no-files-found: error }
   try:
     needs: build
@@ -37,8 +39,8 @@ jobs:
         os: [windows-2022, windows-2025, windows-11-arm]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with: { name: PartsProof, path: out }
       - name: Read this computer's parts, as administrator
         shell: cmd
@@ -58,6 +60,6 @@ jobs:
         if: success() || failure()
         shell: powershell
         run: tests\sandbox.ps1 -Setup out\PartsProof-Setup.exe -Portable out\PartsProof.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with: { name: "screenshots-${{ matrix.os }}", path: shots }
