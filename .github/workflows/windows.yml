@@ -53,6 +53,22 @@ jobs:
           foreach ($t in $x.SelectNodes('//TEST')) { "$($t.RESULT.InnerText) | $($t.NAME) | optional $($t.OPTIONAL)"; if ($t.RESULT.InnerText -notmatch 'PASS') { $t.MESSAGES.MESSAGE | ForEach-Object { "     $($_.TEXT)" } } }
           "OVERALL $($x.REPORT.OVERALL_RESULT)"
           if ($x.REPORT.OVERALL_RESULT -match 'FAIL') { exit 1 }
+  scaling:
+    # Large Windows text, on large and small screens.
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+      - name: Open the program at each text size
+        shell: powershell
+        run: tests\scaling.ps1
+      - name: TEMP pictures
+        if: always()
+        shell: powershell
+        run: |
+          foreach ($f in dir shots\*.png) { $b=[Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)); for($i=0;$i -lt $b.Length;$i+=4000){ "IMG $($f.BaseName) " + $b.Substring($i,[Math]::Min(4000,$b.Length-$i)) } }
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: screenshots-scaling, path: shots }
   try:
     needs: build
     strategy:
@@ -100,7 +116,7 @@ jobs:
   publish:
     # Runs once for each new version, after everything above passed.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [try, store]
+    needs: [try, store, scaling]
     runs-on: ubuntu-latest
     permissions:
       contents: write
