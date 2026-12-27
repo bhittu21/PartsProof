@@ -68,12 +68,6 @@ jobs:
             & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -DisableRemediation -File (Resolve-Path "out\$f").Path
             if ($LASTEXITCODE) { exit 1 }
           }
-      - name: TEMP look
-        if: always() && matrix.os == 'windows-2025'
-        shell: powershell
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          foreach ($n in '2-before','4-after-swapped','5-delete-lists') { $m=[Drawing.Image]::FromFile((Resolve-Path "shots\$n.png")); $o=New-Object IO.MemoryStream; $m.Save($o,[Drawing.Imaging.ImageFormat]::Jpeg); $b=[Convert]::ToBase64String($o.ToArray()); for($i=0;$i -lt $b.Length;$i+=4000){ "IMG $n " + $b.Substring($i,[Math]::Min(4000,$b.Length-$i)) } }
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: "screenshots-${{ matrix.os }}", path: shots }
