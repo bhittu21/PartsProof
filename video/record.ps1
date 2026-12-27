@@ -50,7 +50,7 @@ Start-Sleep 3; Get-Process explorer -ErrorAction SilentlyContinue | Out-Null; $s
 $src = "$root\demo"; $null = mkdir $src -Force
 $ui = Get-Content "$root\source\Ui.cs" -Raw -Encoding UTF8; $core = Get-Content "$root\source\Core.cs" -Raw -Encoding UTF8
 $ui = [regex]::Replace($ui, '(new Font\("Segoe UI", )(\d+)f', { param($m) $m.Groups[1].Value + ([double]$m.Groups[2].Value * 1.4).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture) + 'f' })
-$ui = $ui.Replace('new SizeF(96, 96)', 'new SizeF(68.571f, 68.571f)').Replace('Application.EnableVisualStyles();', 'Demo.Use(Environment.GetCommandLineArgs().Contains("after")); Application.EnableVisualStyles();')
+$ui = $ui.Replace('new SizeF(96, 96)', 'new SizeF(68.571f, 68.571f)').Replace('Text = "PartsProof 1.0.1";', 'SuspendLayout(); Text = "PartsProof 1.0.1";').Replace('Controls.Add(root);', 'Controls.Add(root); ResumeLayout(false); PerformAutoScale();').Replace('Application.EnableVisualStyles();', 'Demo.Use(Environment.GetCommandLineArgs().Contains("after")); Application.EnableVisualStyles();')
 $core = $core.Replace('d.DriveType == DriveType.Removable && d.IsReady', 'd.Name == @"U:\" && d.IsReady')
 Set-Content "$src\Ui.cs" $ui -Encoding UTF8; Set-Content "$src\Core.cs" $core -Encoding UTF8
 $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe"
@@ -72,7 +72,7 @@ Take 'before' {
   $e = Named $w 'Customer or job name*'; $r = $e.Current.BoundingRectangle; $r.Y += $r.Height + 12
   Click 'name' $r; Start-Sleep -Milliseconds 300; foreach ($c in 'My laptop'.ToCharArray()) { [Windows.Forms.SendKeys]::SendWait([string]$c); Start-Sleep -Milliseconds 70 }
   Click 'one' (Named $w '1.*Before*').Current.BoundingRectangle
-  Mark 'saved' (Named $w 'Saved. Record code*').Current.BoundingRectangle; Start-Sleep 1; Glide 1500 950; Start-Sleep 3
+  Mark 'saved' (Named $w 'Saved. Record code*').Current.BoundingRectangle; Start-Sleep 1; Glide 1720 900; Start-Sleep 3
   Click 'copy' (Named $w 'Copy to USB*').Current.BoundingRectangle
   $y = $null; foreach ($i in 1..40) { foreach ($d in $A::RootElement.FindAll($T, (New-Object Windows.Automation.PropertyCondition $A::NameProperty, 'Yes'))) { $y = $d }; if ($y) { break }; Start-Sleep -Milliseconds 200 }
   Start-Sleep 1; Click 'yes' $y.Current.BoundingRectangle
@@ -88,7 +88,7 @@ Take 'after' {
   Click 'two' (Named $w '2.*After*').Current.BoundingRectangle
   Mark 'result' (Named $w '* found. Ask*').Current.BoundingRectangle
   foreach ($c in 'Missing','Changed','Check by hand','Same model','Match') { foreach ($e in $w.FindAll($T, $any)) { $v = $null; if ($e.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$v) -and $v.Current.Value -eq $c) { Mark $c $e.Current.BoundingRectangle; break } } }
-  Start-Sleep 1; Glide 1560 1000; Start-Sleep 3
+  Start-Sleep 1; Glide 1720 900; Start-Sleep 5
   Glide 1300 760; Start-Sleep 1; Mark 'scroll'; foreach ($i in 1..8) { [N]::mouse_event(0x800, 0, 0, -120, 0); Start-Sleep -Milliseconds 180 }; Start-Sleep 2
 }
 ConvertTo-Json $script:log -Depth 4 | Set-Content "$out\log.json" -Encoding ascii

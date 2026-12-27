@@ -3,7 +3,7 @@ on: { push: { branches: [claude/project-thread-fv3ebr] } }
 permissions: { contents: read }
 jobs:
   record:
-    strategy: { fail-fast: false, matrix: { include: [ { os: windows-2025, ff: win64 }, { os: windows-11-arm, ff: winarm64 } ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { os: windows-2025, ff: win64 } ] } }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
