@@ -9,7 +9,7 @@
 - Limits: it must be run before the repair. It shows what changed, not who changed it or why.
 - Get it: free on Microsoft Store for Windows 10 (version 1809 or newer) and 11, https://apps.microsoft.com/detail/9NZTX7W2LJ8V
 - Other downloads: a setup file and a USB version, on the download page. These two are not signed, so Windows may warn about them or block them. Help: https://partsproof.vercel.app/download/#blocked
-- Privacy: lists are saved as files on the user's computer. Nothing is sent over the internet.
+- Privacy: lists are saved as files on the user's computer. The program sends nothing over the internet. This website uses Google Analytics to count visits.
 - Price and license: free, MIT License.
 
 ## Pages
