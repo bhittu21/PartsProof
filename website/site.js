@@ -14,10 +14,19 @@
       for (const el of labels) {
         const file = rel.assets.find((a) => a.name === FILE[el.dataset.version]);
         const size = !file ? '' : file.size > 1e6 ? `${(file.size / 1e6).toFixed(1)} MB` : `${Math.ceil(file.size / 1e3)} KB`;
-        el.textContent = `Version ${version}${size && `, ${size}`}`;
+        el.textContent = `version ${version}${size && `, ${size}`}`;
       }
     })
-    .catch(() => {});       // the page already says "Latest version"
+    .catch(() => {});       // the page already says "latest version"
+
+  // A big play button in front of the video's own small controls.
+  const film = $('.film');
+  if (film) {
+    const video = $('video', film), play = $('button', film);
+    play.hidden = false; video.controls = false;
+    play.onclick = () => { video.play(); video.focus(); };
+    video.onplay = () => { play.hidden = true; video.controls = true; };
+  }
 
   // Phones and Macs can't run it, so offer to send the page to a PC instead.
   if (!isWindows) for (const box of $$('.get')) {
@@ -34,20 +43,18 @@
     };
   }
 
-  // Download page: a download button leads here with #setup or #usb, and the file starts by itself.
+  // Download page: the setup and USB links lead here with #setup or #usb, and the file starts by itself.
   const page = $('.dl'), want = location.hash.slice(1);
   if (page && FILE[want]) {
     history.replaceState(null, '', location.pathname);      // so a refresh doesn't download it again
-    if (want === 'usb') document.documentElement.classList.add('usb');
-    for (const el of $$('[data-file]')) el.textContent = FILE[want];
     if (isWindows) {
+      const link = $(`[data-get=${want}]`, page);
       page.classList.add('started');
       $('h1').textContent = 'Your download is starting!';
       $('.dl .lead').textContent = 'While it lands, here’s what to do next.';
-      $('.dl .btn-label').textContent = 'Download again';
-      const link = $('.dl .dl-btn');
-      link.href = `https://github.com/${REPO}/releases/latest/download/${FILE[want]}`;
-      $('[data-version]', link).dataset.version = want;
+      link.textContent = `download ${FILE[want]} again`;
+      $('[data-file]').textContent = FILE[want];
+      $('[data-file] + small').textContent = 'In your Downloads folder';
       link.click();
     }
   }

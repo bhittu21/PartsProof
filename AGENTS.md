@@ -10,7 +10,7 @@ This is PartsProof: a small Windows program that lists a computer's parts before
 
 - `source/`: the program. `Core.cs` reads, compares and saves. `Ui.cs` is the window. C# 5 and .NET Framework 4 only, with no other libraries, so it builds with the compiler already in Windows.
 - `installer/`: the setup program, made with Inno Setup 6.
-- `website/`: the website, plain HTML, CSS and JavaScript with no build step. Merging a change here to `main` publishes it. The download buttons and version number follow the newest GitHub release by themselves, so a release needs no change here.
+- `website/`: the website, plain HTML, CSS and JavaScript with no build step. Merging a change here to `main` publishes it. Vercel publishes this folder because of `vercel.json` in the repository root. `website/vercel.json` does the same job if Vercel's Root Directory is set to `website`. The download buttons and version number follow the newest GitHub release by themselves, so a release needs no change here. To move the site, replace its address in every file here: GitHub Pages then sends visitors to the new address by itself.
 
 - `README.md` is for people who are not technical. Keep it in everyday words.
 - Never remove a user's saved lists without asking, and never report a part Windows could not read as missing.
