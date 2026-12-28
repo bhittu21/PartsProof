@@ -10,7 +10,7 @@
 
 PartsProof is a free Windows program. It lists the parts inside your computer **before** a repair,<br>checks them again **after**, and tells you what is missing or different.
 
-**Approved by Microsoft and now on the Microsoft Store**
+**✅ Approved and now available on the Microsoft Store**
 
 <a href="https://apps.microsoft.com/detail/9NZTX7W2LJ8V"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="240" alt="Get PartsProof from the Microsoft Store"></a>
 
@@ -81,7 +81,7 @@ Ask the shop to write every part it replaces on the bill, and to give you the ol
 
 ### 3. After the repair
 
-1. Plug in the USB stick and open PartsProof. If it's gone from the computer, open the copy on the stick.
+1. Plug in the USB stick and open PartsProof. If it's gone from the computer, install it from the Microsoft Store again or open the copy on the stick. It finds the lists on your stick by itself.
 2. Under **Compare with this saved record**, choose the list you saved before.
 3. Press **2. After service: compare**.
 4. Check that the **record code matches your photo**. If it doesn't, the saved list was changed or you picked a different one.
