@@ -3,7 +3,7 @@
 # PartsProof
 
 <!-- how-to video -->
-<a href="https://bhittu21.github.io/PartsProof/assets/partsproof-how-to.mp4"><img src="docs/images/video-preview.webp" width="820" alt="Short preview of the how-to video: save your parts list before a repair, then see what changed after it. Click to watch the full video."></a>
+<a href="https://partsproof.vercel.app/assets/partsproof-how-to.mp4"><img src="docs/images/video-preview.webp" width="820" alt="Short preview of the how-to video: save your parts list before a repair, then see what changed after it. Click to watch the full video."></a>
 <!-- /how-to video -->
 
 ### Did your repair shop change your PC parts? Find out.
@@ -14,7 +14,7 @@ PartsProof is a free Windows program. It lists the parts inside your computer **
 
 <a href="https://apps.microsoft.com/detail/9NZTX7W2LJ8V"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="240" alt="Get PartsProof from the Microsoft Store"></a>
 
-[Setup file](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe) &nbsp;·&nbsp; [USB stick version](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe) &nbsp;·&nbsp; [Website](https://bhittu21.github.io/PartsProof/) &nbsp;·&nbsp; [How to use it](#how-to-use-it) &nbsp;·&nbsp; [Questions](#questions-people-ask) &nbsp;·&nbsp; [Get help](#get-help)
+[Setup file](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe) &nbsp;·&nbsp; [USB stick version](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe) &nbsp;·&nbsp; [Website](https://partsproof.vercel.app/) &nbsp;·&nbsp; [How to use it](#how-to-use-it) &nbsp;·&nbsp; [Questions](#questions-people-ask) &nbsp;·&nbsp; [Get help](#get-help)
 
 [![Available on the Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-available-0067B8)](https://apps.microsoft.com/detail/9NZTX7W2LJ8V)
 [![Latest release](https://img.shields.io/github/v/release/bhittu21/PartsProof?label=release&color=3A47E8)](https://github.com/bhittu21/PartsProof/releases/latest)
