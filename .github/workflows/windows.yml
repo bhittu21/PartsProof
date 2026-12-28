@@ -130,10 +130,11 @@ jobs:
             echo
             echo "| Download | Best for |"
             echo "| --- | --- |"
-            echo "| **PartsProof-Setup.exe** | Most people. Installs in a few clicks. |"
+            echo "| **[Microsoft Store](https://apps.microsoft.com/detail/9NZTX7W2LJ8V)** | Most people. Signed by Microsoft. A new version can take a few days to arrive there. |"
+            echo "| **PartsProof-Setup.exe** | Installing without the Store. |"
             echo "| **PartsProof.exe** | Running from a USB stick, with nothing to install. |"
             echo
-            echo "Windows may warn you about the program or block it, because it isn't signed yet. The [guide](https://github.com/$GITHUB_REPOSITORY#windows-warned-me-or-blocked-it) explains why and what to do."
+            echo "Windows may warn you about these two files or block them, because they aren't signed. The Store version doesn't have that problem. The [guide](https://github.com/$GITHUB_REPOSITORY#windows-warned-me-or-blocked-it) explains what to do."
             echo
             echo "## What's new"
             awk '/^## \[PartsProof\]/{n++; next} n==1' docs/product/changelog.md | sed 's/^###/####/'
