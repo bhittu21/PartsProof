@@ -12,13 +12,13 @@
   gtag('js', new Date());
 </script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P85SKTSL"></script>
-<title>Find PC Part Serial Numbers in Windows 10 and 11</title>
+<title>Find RAM, SSD and PC Part Serial Numbers in Windows 11</title>
 <meta name="description" content="Copy these PowerShell commands to read the serial numbers of your RAM, SSD, battery, motherboard and screen in Windows 10 or 11, without opening the PC.">
 <link rel="canonical" href="https://partsproof.vercel.app/find-pc-part-serial-numbers/">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PartsProof">
-<meta property="og:title" content="Find PC Part Serial Numbers in Windows 10 and 11">
+<meta property="og:title" content="Find RAM, SSD and PC Part Serial Numbers in Windows 11">
 <meta property="og:description" content="Copy these PowerShell commands to read the serial numbers of your RAM, SSD, battery, motherboard and screen in Windows 10 or 11, without opening the PC.">
 <meta property="og:url" content="https://partsproof.vercel.app/find-pc-part-serial-numbers/">
 <meta property="og:image" content="https://partsproof.vercel.app/assets/share.png">
@@ -95,7 +95,7 @@
 <h1>How to find the serial numbers of your PC parts in Windows</h1>
 <p class="by">By <a href="https://github.com/bhittu21">Abir</a>, maker of PartsProof. Updated <time datetime="2026-12-28">December 28, 2026</time>.</p>
 <p class="answer">Open the Start menu, type PowerShell and open it. Then run one short command for each part. Windows can read serial numbers for most RAM, drives, batteries and motherboards without opening the computer. It can’t read one for the processor or graphics.</p>
-<p style="margin-top:20px">These commands only read information. They don’t change anything. Older guides use a tool called <code>wmic</code>, which newer versions of Windows 11 may not have.</p>
+<p style="margin-top:20px">These commands only read information. They don’t change anything. If a guide told you to type <code>wmic</code> and Windows says it isn’t recognized, that’s normal: <a href="https://support.microsoft.com/en-us/topic/windows-management-instrumentation-command-line-wmic-removal-from-windows-e9e83c7f-4992-477f-ba1d-96f694b8665d">Microsoft removed it from Windows 11 in 2026</a>. The commands below replace it.</p>
 <h2>RAM serial number</h2>
 <div class="cmd"><button type="button">Copy</button><pre><code>Get-CimInstance Win32_PhysicalMemory | Format-List DeviceLocator, Manufacturer, PartNumber, SerialNumber, Capacity</code></pre></div>
 <p>You get one block for each RAM stick. <code>DeviceLocator</code> is the slot it sits in.</p>
@@ -114,6 +114,9 @@
 <h2>Laptop screen</h2>
 <div class="cmd"><button type="button">Copy</button><pre><code>Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorID | ForEach-Object { -join [char[]]($_.ProductCodeID -ne 0); -join [char[]]($_.SerialNumberID -ne 0) }</code></pre></div>
 <p>The first line is the model code and the second is the serial number. Many laptop screens only report 0, so take a photo of the screen as well.</p>
+<h2>The laptop’s own serial number</h2>
+<div class="cmd"><button type="button">Copy</button><pre><code>Get-CimInstance Win32_BIOS | Format-List Manufacturer, SerialNumber</code></pre></div>
+<p>This is the number the maker uses for warranty. Dell calls it the Service Tag. It should match the sticker under the laptop. It doesn’t change when RAM, a drive or a battery is replaced, so it can’t show a swap of those parts.</p>
 <h2>Processor and graphics</h2>
 <div class="cmd"><button type="button">Copy</button><pre><code>Get-CimInstance Win32_Processor | Format-List Name
 Get-CimInstance Win32_VideoController | Format-List Name</code></pre></div>
@@ -133,6 +136,7 @@ Get-CimInstance Win32_VideoController | Format-List Name</code></pre></div>
 <p><strong>PartsProof</strong> is free and open source under the <a href="https://github.com/bhittu21/PartsProof/blob/main/LICENSE">MIT License</a>. Made by <a href="https://github.com/bhittu21">Abir</a>. It shows what changed in your computer, not who changed it or why.<br><br>This website uses Google Analytics to count visits. The program itself sends nothing.</p>
 <ul>
 <li><a href="../check-if-repair-shop-changed-parts/">Check if a repair shop changed your parts</a></li>
+<li><a href="../check-if-laptop-parts-are-original/">Check if laptop parts are original</a></li>
 <li><a href="../find-pc-part-serial-numbers/">Find your PC part serial numbers</a></li>
 <li><a href="../laptop-repair-checklist/">Laptop repair checklist</a></li>
 </ul>

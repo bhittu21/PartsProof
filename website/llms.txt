@@ -17,7 +17,8 @@
 - [Home](https://partsproof.vercel.app/): what it does, how to use it, questions and answers
 - [How-to video](https://partsproof.vercel.app/assets/partsproof-how-to.mp4): 72 seconds, from saving the list to comparing it
 - [Download](https://partsproof.vercel.app/download/): Microsoft Store, setup file and USB version, how to open it, and what to do if Windows blocks it
-- [How to check if a repair shop changed your laptop parts](https://partsproof.vercel.app/check-if-repair-shop-changed-parts/): what to record, compare and ask
+- [How to know if a repair shop swapped your laptop parts](https://partsproof.vercel.app/check-if-repair-shop-changed-parts/): what to record, compare and ask
+- [How to check if your laptop’s parts are original](https://partsproof.vercel.app/check-if-laptop-parts-are-original/): for used laptops, or when there is no earlier list
 - [How to find the serial numbers of your PC parts in Windows](https://partsproof.vercel.app/find-pc-part-serial-numbers/): PowerShell commands for each part
 - [Laptop repair checklist](https://partsproof.vercel.app/laptop-repair-checklist/): before, during and after service
 - [Source code](https://github.com/bhittu21/PartsProof)
