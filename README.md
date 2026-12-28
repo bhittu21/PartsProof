@@ -10,10 +10,13 @@
 
 PartsProof is a free Windows program. It lists the parts inside your computer **before** a repair,<br>checks them again **after**, and tells you what is missing or different.
 
-<a href="https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe"><img src="docs/images/download.png" height="56" alt="Download PartsProof for Windows"></a>
+**Approved by Microsoft and now on the Microsoft Store**
 
-[Run it from a USB stick](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe) &nbsp;·&nbsp; [Website](https://bhittu21.github.io/PartsProof/) &nbsp;·&nbsp; [How to use it](#how-to-use-it) &nbsp;·&nbsp; [Questions](#questions-people-ask) &nbsp;·&nbsp; [Get help](#get-help)
+<a href="https://apps.microsoft.com/detail/9NZTX7W2LJ8V"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="240" alt="Get PartsProof from the Microsoft Store"></a>
 
+[Setup file](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe) &nbsp;·&nbsp; [USB stick version](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe) &nbsp;·&nbsp; [Website](https://bhittu21.github.io/PartsProof/) &nbsp;·&nbsp; [How to use it](#how-to-use-it) &nbsp;·&nbsp; [Questions](#questions-people-ask) &nbsp;·&nbsp; [Get help](#get-help)
+
+[![Available on the Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-available-0067B8)](https://apps.microsoft.com/detail/9NZTX7W2LJ8V)
 [![Latest release](https://img.shields.io/github/v/release/bhittu21/PartsProof?label=release&color=3A47E8)](https://github.com/bhittu21/PartsProof/releases/latest)
 [![Tested on Windows](https://github.com/bhittu21/PartsProof/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/bhittu21/PartsProof/actions/workflows/windows.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-08683F)](LICENSE)
@@ -24,7 +27,7 @@ PartsProof is a free Windows program. It lists the parts inside your computer **
 
 | | |
 | --- | --- |
-| **Ready to use** | Install it in a few clicks, or run it straight from a USB stick. No account and no administrator password. |
+| **Ready to use** | Get it from the Microsoft Store, or run it straight from a USB stick. No account and no administrator password. |
 | **Plain answers** | Each part is marked as the same, changed, missing, or one to check yourself. |
 | **Private** | Your lists stay on your computer and your USB stick. PartsProof sends nothing over the internet. |
 | **Free and open** | Anyone can use it, read the code and share it. |
@@ -33,21 +36,30 @@ PartsProof is a free Windows program. It lists the parts inside your computer **
 
 ## Install it
 
-1. [Download the setup file](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe).
-2. Open it and press **Install**.
-3. Open **PartsProof** from your desktop.
+### From the Microsoft Store (easiest)
+
+1. Open [PartsProof on the Microsoft Store](https://apps.microsoft.com/detail/9NZTX7W2LJ8V).
+2. Press **Get** or **Install**.
+3. Open **PartsProof** from the Start menu.
+
+Microsoft has checked and signed this version, so Windows shouldn't warn you about it. It needs Windows 11, or Windows 10 version 1809 or newer.
+
+### Without the Store
+
+- **Setup file:** [download it](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof-Setup.exe), open it and press **Install**. Then open **PartsProof** from your desktop.
+- **USB stick:** [download PartsProof.exe](https://github.com/bhittu21/PartsProof/releases/latest/download/PartsProof.exe), put it on the stick and open it from there. Nothing is installed.
 
 > [!NOTE]
-> **Windows may warn you about PartsProof, or block it.** It's new, and it isn't signed with a security certificate yet. The next part says what to do.
+> **Windows may warn you about these two downloads, or block them.** Only the Store version is signed by Microsoft. The next part says what to do.
 
 ### Windows warned me or blocked it
 
-Windows is careful with new programs from makers it doesn't know yet. What to do depends on the message:
+This can happen with the setup file or the USB stick version. The easiest fix is to [get PartsProof from the Microsoft Store](https://apps.microsoft.com/detail/9NZTX7W2LJ8V) instead. Otherwise, it depends on the message:
 
 | What you see | What to do |
 | --- | --- |
 | A blue box: **Windows protected your PC** | If you downloaded PartsProof from this page and want to go on, click **More info**, then **Run anyway**. |
-| **Smart App Control** blocked it | Windows has no "allow" button for one program, so PartsProof can't run on that computer yet. Please don't turn off your protection just for PartsProof. |
+| **Smart App Control** blocked it | Use the Microsoft Store version. Please don't turn off your protection just for PartsProof. |
 | A **virus or threat** was found | Don't run it. [Send us a picture of the message](https://github.com/bhittu21/PartsProof/issues/new) so we can check it. |
 
 ## How to use it
@@ -97,7 +109,7 @@ No software can check everything, so these are your job:
 | Your computer | Does it work? |
 | --- | --- |
 | **Windows 11** | Yes. Tested. |
-| **Windows 10, 8 and 7** | Made for these, but not tested on them yet. Windows 7 may need a free Microsoft add-on called .NET Framework 4. |
+| **Windows 10, 8 and 7** | Made for these, but not tested on them yet. Windows 8 and 7 need the setup file or the USB stick version, because the Store version is only for Windows 10 and 11. Windows 7 may need a free Microsoft add-on called .NET Framework 4. |
 | **Mac, phone or tablet** | No. |
 
 > [!IMPORTANT]
@@ -148,7 +160,9 @@ Yes. Your lists are saved only as files on your computer, and on your USB stick 
 
 1. Open the Windows **Start** menu and type **Add or remove programs**. Open it.
 2. Find **PartsProof** and choose **Uninstall**.
-3. PartsProof asks if you also want to delete your saved lists. **Choose No if your computer still needs its "after" check.**
+3. If you used the setup file, PartsProof asks if you also want to delete your saved lists. **Choose No if your computer still needs its "after" check.**
+
+The Store version doesn't ask. Your lists stay in **Documents**, in the **PartsProof Records** folder, until you delete them.
 
 If you copied PartsProof to a USB stick, delete **PartsProof.exe** and the **PartsProof Records** folder from the stick too.
 </details>
