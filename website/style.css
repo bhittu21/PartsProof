@@ -31,6 +31,11 @@ code{font-family:Consolas,"Cascadia Mono",Menlo,monospace}
 .btn.sun{background:var(--sun);color:var(--ink);box-shadow:0 7px 0 #C98E00,inset 0 4px 5px rgba(255,255,255,.7)}
 .btn.sun:hover{color:var(--ink);box-shadow:0 10px 0 #C98E00,inset 0 4px 5px rgba(255,255,255,.7)}
 .btn.sun:active{box-shadow:0 1px 0 #C98E00}
+/* the pill that announces the Microsoft Store */
+.new a{display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;padding:6px 18px 6px 7px;border-radius:99px;background:#fff;color:var(--ink);font:600 18px/1.25 var(--round);text-decoration:none;text-align:left;transition:transform .2s var(--hop)}
+.new a:hover{transform:scale(1.04)}
+.new b{background:var(--blue);color:#fff;font-weight:600;padding:6px 13px;border-radius:99px}
+
 .alt{margin-top:24px;font-size:18px}
 .warn{margin-top:8px;font-size:16px}
 .get a:not(.btn){color:inherit;font-weight:800}
@@ -84,9 +89,16 @@ li:nth-child(2) .eyes{animation-delay:1.3s}li:nth-child(3) .eyes{animation-delay
 .blue :focus-visible{outline-color:var(--sun)}
 .lead{font-size:20px;margin-top:16px;max-width:36em}
 
+/* how-to video */
+.film{position:relative;max-width:1000px;margin:40px auto 0;background:#fff;border-radius:34px;padding:12px;box-shadow:0 12px 0 var(--blue-deep)}
+.film video{display:block;width:100%;height:auto;border-radius:24px;background:var(--ink)}
+.film button{position:absolute;inset:0;margin:auto;width:clamp(84px,12vw,128px);height:clamp(84px,12vw,128px);display:grid;place-items:center;border:0;border-radius:34%;background:var(--sun);color:var(--ink);cursor:pointer;box-shadow:0 8px 0 #C98E00,inset 0 4px 5px rgba(255,255,255,.7);transition:transform .2s var(--hop)}
+.film button:hover{transform:scale(1.08)}
+.film button svg{width:62%;height:62%;fill:currentColor}
+
 /* steps climb like stairs */
 .steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:48px}
-.steps li{background:#fff;color:var(--ink);border-radius:38px;padding:16px 16px 30px;box-shadow:0 10px 0 var(--blue-deep)}
+.steps li{background:#fff;color:var(--ink);border-radius:38px;padding:16px 16px 30px;box-shadow:0 10px 0 #35B87A}
 .steps li:nth-child(2){margin-top:44px}
 .steps li:nth-child(3){margin-top:88px}
 .steps :is(h3,p){padding-inline:12px}

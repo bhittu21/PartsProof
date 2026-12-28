@@ -26,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      # Once the pages name another address, this one only sends visitors there. Files such as the video stay.
+      - run: sh .github/website-moved.sh
       - uses: actions/upload-pages-artifact@v5
         with: { path: website }
       - id: deploy
